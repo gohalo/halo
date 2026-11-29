@@ -40,11 +40,13 @@ code {
     @apply opacity-100;
 }
 
-/* 带文件名的代码块容器 */
+/* 代码块容器 */
 .code-block {
     @apply my-2 relative max-w-full;
     .highlight {
         @apply my-0;
+    }
+    .code-filename + .highlight {
         > .chroma,
         > pre {
             @apply rounded-t-none;

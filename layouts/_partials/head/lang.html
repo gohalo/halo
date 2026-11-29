@@ -44,18 +44,4 @@
     {{- end -}}
 {{- end }}
 <link rel="alternate" hreflang="x-default" href="{{ $defaultURL }}">
-
-{{- with resources.Get "js/lang-detect.js" }}
-    {{- $opts := dict "minify" (not hugo.IsDevelopment) "targetPath" "js/lang-detect.js" }}
-    {{- with . | js.Build $opts }}
-        {{- if hugo.IsDevelopment }}
-<script src="{{ .RelPermalink }}"></script>
-        {{- else }}
-            {{- with . | fingerprint }}
-<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
-            {{- end }}
-        {{- end }}
-    {{- end }}
-{{- end }}
-
 {{- end -}}

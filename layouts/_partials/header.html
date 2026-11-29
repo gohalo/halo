@@ -12,7 +12,7 @@
                 {{ if eq $align "left" }}
                     {{ with $header.menus }}
                     <div class="hidden md:flex items-center space-x-1 ml-8">
-                        {{ partial "menu.html" (dict "menu" . "page" $page) }}
+                        {{ partial "header/menu.html" (dict "menu" . "page" $page) }}
                     </div>
                     {{ end }}
                 {{ end }}
@@ -22,7 +22,7 @@
             {{ if eq $align "center" }}
                 {{ with $header.menus }}
                 <div class="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center space-x-1">
-                    {{ partial "menu.html" (dict "menu" . "page" $page) }}
+                    {{ partial "header/menu.html" (dict "menu" . "page" $page) }}
                 </div>
                 {{ end }}
             {{ end }}
@@ -32,7 +32,7 @@
                 {{ if eq $align "right" }}
                     {{ with $header.menus }}
                     <div class="hidden md:flex items-center space-x-1 mr-4">
-                        {{ partial "menu.html" (dict "menu" . "page" $page) }}
+                        {{ partial "header/menu.html" (dict "menu" . "page" $page) }}
                     </div>
                     {{ end }}
                 {{ end }}

@@ -1,3 +1,10 @@
+layout: # support 'full' 'wide' 'standard'
+  width: "full"
+
+language:
+  detect: true # 首次访问按浏览器语言自动跳转
+  remember: true   # 记住用户在语言切换器中的选择
+
 menu:
   logo: "/images/logo.svg"
   title: "Halo"
@@ -65,9 +72,6 @@ toc:
     translate: "forum"        # translation, toc_link_label_xxx
     target: "http://forum.example.com"
 
-layout: # support 'full' 'wide' 'standard'
-  width: "full"
-
 footer:
   hugo: true
   copyright: true
@@ -75,10 +79,6 @@ footer:
   since: 2024
   license: ""
   icp: ""
-
-language:
-  detect: true # 首次访问按浏览器语言自动跳转
-  remember: true   # 记住用户在语言切换器中的选择
 
 # SEO 与传统搜索引擎优化配置
 seo:

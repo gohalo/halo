@@ -24,7 +24,7 @@
                 <a href="{{ .URL }}" class="{{ if $is_dropdown }}dropdown-item dropdown-item-link{{ else }}flex items-center{{ end }}">
                     {{ .Name }}
                     {{ if .Children }}
-                        {{ partial "component/icon.html" (dict "name" "chevron-down" "width" "16") }}
+                        {{ partial "component/icon.html" (dict "name" "chevron-down" "width" "16" "class" "ml-1") }}
                     {{ end }}
                 </a>
                 {{ with .Children }}

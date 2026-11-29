@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halo 主题 SEO 与 GEO（大模型搜索优化）全栈方案与最佳实践</title>
+<style>
+    :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --code-bg: #f6f8fa;
+        --accent: #2563eb;
+        --success-bg: #ecfdf5;
+        --success-border: #10b981;
+        --warn-bg: #fffbeb;
+        --warn-border: #f59e0b;
+    }
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --bg: #111827;
+            --fg: #f3f4f6;
+            --muted: #9ca3af;
+            --border: #374151;
+            --code-bg: #1f2937;
+            --accent: #60a5fa;
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --success-border: #34d399;
+            --warn-bg: rgba(245, 158, 11, 0.1);
+            --warn-border: #fbbf24;
+        }
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0 auto;
+        padding: 2rem 1.25rem 6rem;
+        max-width: 64rem;
+        background: var(--bg);
+        color: var(--fg);
+        font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    h1 { font-size: 1.95rem; margin: 0 0 .5rem; }
+    h2 { font-size: 1.4rem; margin: 2.75rem 0 .85rem; padding-bottom: .4rem; border-bottom: 1px solid var(--border); }
+    h3 { font-size: 1.12rem; margin: 1.75rem 0 .5rem; }
+    h4 { font-size: 1rem; margin: 1.25rem 0 .4rem; color: var(--fg); }
+    p, li { color: var(--fg); }
+    .lead { color: var(--muted); margin-top: 0; font-size: 1.05rem; }
+    code {
+        padding: .15em .4em;
+        border-radius: 4px;
+        background: var(--code-bg);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: .875em;
+    }
+    pre {
+        margin: .75rem 0 1.25rem;
+        padding: 1rem 1.15rem;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--code-bg);
+        font-size: .8125rem;
+        line-height: 1.6;
+    }
+    pre code { padding: 0; background: none; font-size: inherit; }
+    table { width: 100%; border-collapse: collapse; margin: .75rem 0 1.5rem; font-size: .9rem; }
+    th, td { padding: .55rem .75rem; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--code-bg); font-weight: 600; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .note {
+        margin: 1rem 0;
+        padding: .85rem 1.1rem;
+        border-left: 3px solid var(--accent);
+        border-radius: 0 6px 6px 0;
+        background: var(--code-bg);
+        font-size: .92rem;
+    }
+    .tip {
+        margin: 1rem 0;
+        padding: .85rem 1.1rem;
+        border-left: 3px solid var(--success-border);
+        border-radius: 0 6px 6px 0;
+        background: var(--success-bg);
+        font-size: .92rem;
+    }
+    .warn {
+        margin: 1rem 0;
+        padding: .85rem 1.1rem;
+        border-left: 3px solid var(--warn-border);
+        border-radius: 0 6px 6px 0;
+        background: var(--warn-bg);
+        font-size: .92rem;
+    }
+    .toc {
+        margin: 1.5rem 0 2rem;
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--code-bg);
+    }
+    .toc h3 { margin-top: 0; font-size: 1rem; }
+    .toc ol { margin: 0; padding-left: 1.25rem; columns: 2; column-gap: 2rem; }
+    .toc li { margin: .25rem 0; font-size: .92rem; }
+    @media (max-width: 640px) {
+        .toc ol { columns: 1; }
+    }
+    .flow { font-size: .85rem; color: var(--muted); }
+    .badge {
+        display: inline-block;
+        padding: .1rem .45rem;
+        border-radius: 4px;
+        font-size: .75rem;
+        font-weight: 600;
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+    }
+</style>
+</head>
+<body>
+
+<h1>Halo 主题 SEO 与 GEO（大模型搜索优化）全栈方案与最佳实践</h1>
+<p class="lead">涵盖传统搜索引擎优化（SEO）、生成式引擎优化（GEO / LLMO）、多版本文档权重收敛、Schema.org 知识图谱、<code>llms.txt</code> 标准及单页纯净 Markdown 交付体系。</p>
+
+<nav class="toc" aria-label="目录">
+    <h3>文档目录</h3>
+    <ol>
+        <li><a href="#intro">背景与核心概念：从 SEO 到 GEO / LLMO</a></li>
+        <li><a href="#architecture">总体架构与构建管线</a></li>
+        <li><a href="#files">文件职责矩阵</a></li>
+        <li><a href="#index-control">索引控制与多版本文档权重收敛</a></li>
+        <li><a href="#metadata">元数据提取回退链与噪音清洗</a></li>
+        <li><a href="#jsonld">JSON-LD (Schema.org) 结构化数据设计</a></li>
+        <li><a href="#crawlers">爬虫协议 (robots.txt) 与多语言 Sitemap</a></li>
+        <li><a href="#llm-outputs">LLM 专属优化：llms.txt、llms-full.txt 与单页 .md</a></li>
+        <li><a href="#ui-semantic">页面「复制 Markdown」交互与 HTML 语义化改造</a></li>
+        <li><a href="#config-reference">完整配置参考手册（站点级 vs 页面级）</a></li>
+        <li><a href="#best-practices">内容创作与 SEO/GEO 最佳实践指南</a></li>
+        <li><a href="#verification">验证、调试与常见问题排查</a></li>
+    </ol>
+</nav>
+
+<h2 id="intro">1. 背景与核心概念：从 SEO 到 GEO / LLMO</h2>
+
+<p>在技术文档、开源项目主页与技术博客场景下，用户的检索入口正在从单一的<strong>传统关键词搜索引擎</strong>（Google、Bing、百度）演进为<strong>传统搜索 + 生成式 AI 搜索引擎 + 研发端 AI Agent</strong>并存的双轨生态：</p>
+
+<ul>
+    <li><strong>SEO（Search Engine Optimization，搜索引擎优化）</strong>：面向 Googlebot、Bingbot 等传统爬虫，核心目标是提升网页在自然搜索结果页（SERP）中的收录率、排名权重、富媒体摘要展示（Rich Snippets）以及社交平台分享卡片（Open Graph / Twitter Card）的点击率。</li>
+    <li><strong>GEO（Generative Engine Optimization，生成式引擎优化） / LLMO（Large Language Model Optimization）</strong>：面向 ChatGPT Search、Perplexity、Claude、Google AI Overviews 以及 Cursor / Windsurf / Copilot 等研发辅助 Agent，核心目标是<strong>降低大模型获取站点知识的 Token 噪音成本、提高事实提取准确率、防止引用过期版本文档，并最大化站点作为权威信源被 AI 回答引用（Citation）的概率</strong>。</li>
+</ul>
+
+<h3>1.1 传统 SEO 与大模型 GEO 核心差异对比</h3>
+<table>
+    <thead>
+        <tr>
+            <th>维度</th>
+            <th>传统搜索引擎 (SEO)</th>
+            <th>大模型与生成式搜索 (GEO / LLMO)</th>
+            <th>Halo 主题的统一解决策略</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>入口发现协议</strong></td>
+            <td><code>/robots.txt</code> + <code>/sitemap.xml</code></td>
+            <td><code>/robots.txt</code> + <code>/llms.txt</code> + <code>/llms-full.txt</code> + <code>&lt;link rel="alternate" type="text/markdown"&gt;</code></td>
+            <td>构建期同时产出多语言 Sitemap 与符合 <a href="https://llmstxt.org/" target="_blank" rel="noopener">llmstxt.org</a> 规范的索引及全量上下文。</td>
+        </tr>
+        <tr>
+            <td><strong>偏好的内容格式</strong></td>
+            <td>语义化 HTML（依赖 <code>&lt;h1&gt;~&lt;h6&gt;</code>、<code>&lt;article&gt;</code>、<code>&lt;nav&gt;</code>、<code>hreflang</code>）</td>
+            <td>高信噪比纯净 Markdown（剥离导航栏、侧边栏、页脚、内联脚本等 HTML 噪音）</td>
+            <td>HTML 页面保持严格语义化，同时为每页生成同路径 <code>index.md</code> 纯净输出并提供一键复制按钮。</td>
+        </tr>
+        <tr>
+            <td><strong>实体与结构理解</strong></td>
+            <td>Meta 标签 + JSON-LD (Schema.org)</td>
+            <td>JSON-LD + Markdown 头部元数据块 + 清晰的层级标题与列表</td>
+            <td>自动注入包含 <code>TechArticle</code> / <code>BlogPosting</code> 与 <code>BreadcrumbList</code> 的复合 JSON-LD 图谱。</td>
+        </tr>
+        <tr>
+            <td><strong>多版本文档痛点</strong></td>
+            <td>历史版本（如 <code>v1.0.1</code>）与最新版（<code>latest</code>）内容高度相似，导致收录权重分散（Duplicate Content）</td>
+            <td>RAG 检索或 AI 爬虫容易把旧版本废弃配置/接口当作当前最新特性回答给用户，引发“版本幻觉”</td>
+            <td><code>indexLatestDocsOnly</code> 机制：历史版本自动标记 <code>noindex</code>、Canonical 指向 <code>latest</code>，并从 Sitemap 与 <code>llms.txt</code> 中剔除。</td>
+        </tr>
+        <tr>
+            <td><strong>数据驱动型页面</strong></td>
+            <td>YAML 渲染成复杂 DOM 卡片（如 <code>cheatsheet</code>、<code>project</code>），正文 <code>.Content</code> 为空</td>
+            <td>仅读取 <code>.RawContent</code> 会丢失 YAML 数据表中的全部命令与特性描述</td>
+            <td><code>function/llm/markdown.html</code> 自动将 YAML 数据表（Cheatsheet 命令、Project 特性、About 社交链接）序列化为标准 Markdown。</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="architecture">2. 总体架构与构建管线</h2>
+
+<p>Halo 主题的 SEO 与 GEO 能力完全基于 <strong>Hugo 原生构建期模板管线（Zero External Build Scripts）</strong> 实现，无需外部 Node.js 后处理脚本或后端服务，构建一次即可同时产出面向浏览器、搜索引擎爬虫与 AI Agent 的多套静态产物：</p>
+
+<pre class="flow"><code>Content (.md + Frontmatter) + Site Data (data/cheatsheet, data/resume) + Config (hugo.yaml, params.yaml)
+  │
+  ├─► [配置与决策层]
+  │     ├─ function/seo/config.html   ──► 判定 indexable / robots / canonical / 多版本文档新旧识别
+  │     ├─ function/seo/metadata.html ──► 提取 title / description(清洗#锚点) / keywords / image / 时间戳
+  │     └─ function/llm/config.html   ──► 合并「页面 Frontmatter &gt; 栏目 &gt; 站点 params.llm」三级配置开关
+  │
+  ├─► [HTML 渲染管线 (浏览器 + 传统爬虫)]
+  │     ├─ head/seo.html              ──► Meta 标签 + Canonical + OpenGraph + Twitter Card + .md Alternate 链接
+  │     ├─ head/schema.html           ──► JSON-LD (@graph: WebSite / TechArticle / BlogPosting + BreadcrumbList)
+  │     ├─ head/lang.html             ──► 多语言 hreflang + x-default 互链
+  │     └─ component/markdown.html ─► 页内「复制 Markdown」按钮（内联 JSON 数据源 + .md 源文件跳转）
+  │
+  ├─► [爬虫协议管线 (Search &amp; AI Bots)]
+  │     ├─ layouts/robots.txt         ──► 传统爬虫 + 12 种主流 AI 爬虫策略 + Sitemap 与 LLMs.txt 声明
+  │     └─ layouts/sitemap.xml        ──► 过滤 noindex / redirect / 旧版本文档 + 多语言 xhtml:link 互链
+  │
+  └─► [LLM 专属输出管线 (Custom Output Formats)]
+        ├─ layouts/home.llms.txt      ──► /{lang}/llms.txt      （符合 llmstxt.org 的分栏目结构化导航索引）
+        ├─ layouts/home.llmsfull.txt  ──► /{lang}/llms-full.txt （全站可索引内容聚合而成的单文件 Markdown 知识库）
+        └─ layouts/page.markdown.md   ──► /{lang}/.../index.md  （单页纯净 Markdown，自动展开 Cheatsheet/Project 数据）</code></pre>
+
+<h2 id="files">3. 文件职责矩阵</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>文件路径</th>
+            <th>类型</th>
+            <th>核心职责说明</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>hugo.yaml</code><br><code>exampleSite/config/_default/hugo.yaml</code></td>
+            <td>配置</td>
+            <td>启用 <code>enableRobotsTXT: true</code>；注册 <code>LLMS</code>、<code>LLMSFull</code>、<code>Markdown</code> 三种自定义 Output Formats 并绑定到 <code>home</code>、<code>section</code>、<code>page</code>。</td>
+        </tr>
+        <tr>
+            <td><code>exampleSite/config/_default/params.yaml</code></td>
+            <td>配置</td>
+            <td>定义 <code>seo</code>（默认描述、关键词、社交预览图、Twitter 卡片、多版本文档策略、AI 爬虫控制）与 <code>llm</code>（<code>llmsTxt</code>、<code>markdownOutput</code>、<code>copyMarkdown</code>）全局参数。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/_partials/function/seo/config.html</code></td>
+            <td>构建函数</td>
+            <td>计算页面的 <code>indexable</code>、<code>robots</code> 指令与 <code>canonical</code> 规范链接；内置多版本文档（<code>docs</code>）最新版本检测与旧版本 Canonical 自动映射。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/_partials/function/seo/metadata.html</code></td>
+            <td>构建函数</td>
+            <td>统一提取页面标题、摘要描述（自动剥离标题渲染钩子残留的 <code>#</code> 符号）、关键词、作者、封面图、OG 类型及 ISO-8601 发布/修改时间。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/_partials/function/llm/config.html</code></td>
+            <td>构建函数</td>
+            <td>解析站点级与页面级 <code>markdownOutput</code> 和 <code>copyMarkdown</code> 开关（支持布尔值或包含 <code>enable</code>/<code>sections</code> 的字典结构），并解析当前页的 <code>.md</code> 输出链接。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/_partials/function/llm/markdown.html</code></td>
+            <td>构建函数</td>
+            <td>基于 Hugo 中间渲染值 <code>(.Markup "markdown").RenderShortcodes</code>（展开短代码并保留外层 Markdown 结构），内联剥离 <code>&lt;!-- ... --&gt;</code> 注释，结合元信息头、<code>cheatsheet</code> 命令列表展开、<code>project</code> 特性展开及章节子页面索引，输出纯净 Markdown。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/_shortcodes/*.html</code></td>
+            <td>Shortcodes</td>
+            <td>通过判断 <code>eq hugo.Context.MarkupScope "markdown"</code>，在 <code>markdown</code> 作用域下将 <code>mermaid</code>、<code>details</code>、<code>notice</code>、<code>tabs</code>、<code>steps</code> 渲染为标准 Markdown 语法而非 HTML DOM。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/_partials/head/meta.html</code></td>
+            <td>Head 模板</td>
+            <td>全站所有布局（含独立布局 <code>resume</code>、<code>slide</code>、<code>docs</code>）共用的头部入口，挂载 <code>head/seo.html</code> 与 <code>head/schema.html</code>。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/_partials/head/seo.html</code></td>
+            <td>Head 模板</td>
+            <td>输出标准 SEO Meta、Canonical、RSS 发现、<code>type="text/markdown"</code> 与 <code>llms.txt</code> Alternate 链接、Open Graph 及 Twitter Cards。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/_partials/head/schema.html</code></td>
+            <td>Head 模板</td>
+            <td>生成 Schema.org JSON-LD 结构化数据（<code>@graph</code> 模式组合主实体与 <code>BreadcrumbList</code>）。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/robots.txt</code></td>
+            <td>输出模板</td>
+            <td>动态生成 <code>/robots.txt</code>，支持批量或按名称精细控制 AI 爬虫权限，并输出 Sitemap 与多语言 <code>llms.txt</code> 地址注释。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/sitemap.xml</code></td>
+            <td>输出模板</td>
+            <td>自定义多语言 Sitemap 模板，严格过滤 <code>indexable == false</code> 的页面（含 <code>redirect</code>、<code>noindex</code>、历史版本文档）。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/home.llms.txt</code></td>
+            <td>输出模板</td>
+            <td>按语言生成 <code>/{lang}/llms.txt</code>，按栏目聚合全站有效页面，同时提供 HTML 链接与 <code>([Markdown](.../index.md))</code> 链接。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/home.llmsfull.txt</code></td>
+            <td>输出模板</td>
+            <td>按语言生成 <code>/{lang}/llms-full.txt</code>，将全站所有可索引页面拼接为单文件 Markdown 知识库。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/page.markdown.md</code><br><code>layouts/section.markdown.md</code></td>
+            <td>输出模板</td>
+            <td>单页与章节页的 <code>index.md</code> 输出模板，受 <code>markdownOutput</code> 配置管控。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/_partials/component/markdown.html</code></td>
+            <td>UI 组件</td>
+            <td>页面「复制 Markdown」按钮与 <code>.md</code> 源文件快捷入口，挂载于 <code>docs/layout.html</code>、<code>blog/page.html</code>、<code>page.html</code>、<code>cheatsheet/single.html</code>。</td>
+        </tr>
+        <tr>
+            <td><code>layouts/_markup/render-heading.html</code><br><code>layouts/_markup/render-image.html</code><br><code>layouts/_markup/render-codeblock.html</code></td>
+            <td>Render Hook</td>
+            <td>为标题锚点添加 <code>data-nosnippet</code>，为图片补充 <code>loading="lazy" decoding="async"</code>，为代码块补充 <code>data-lang</code> 属性。</td>
+        </tr>
+        <tr>
+            <td><code>i18n/zh.yaml</code> &amp; <code>i18n/en.yaml</code></td>
+            <td>国际化</td>
+            <td>提供 <code>copy_markdown</code>、<code>copy_markdown_copied</code>、<code>copy_markdown_tip</code>、<code>view_markdown_tip</code> 等中英文翻译。</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="index-control">4. 模块详解一：索引控制与多版本文档权重收敛</h2>
+
+<h3>4.1 页面可索引性 (<code>indexable</code>) 判定规则</h3>
+<p><code>layouts/_partials/function/seo/config.html</code> 负责统一判定任意页面是否允许被搜索引擎与大模型索引。满足以下任一条件时，<code>indexable</code> 为 <code>false</code>：</p>
+<ol>
+    <li>页面类型为 <code>404</code>（<code>.Kind == "404"</code>）。</li>
+    <li>页面使用了前端跳转布局（<code>.Layout == "redirect"</code> 或设置了 <code>.Params.redirect</code>，例如 <code>/docs/tabbing/_index.md</code>）。</li>
+    <li>页面 Frontmatter 显式设置了 <code>noindex: true</code> 或 <code>seo.noindex: true</code>。</li>
+    <li>页面属于开启了多版本功能的文档（<code>docs</code>），当前页面所处版本<strong>不是最新版本</strong>，且站点启用了 <code>seo.indexLatestDocsOnly: true</code>（默认开启），同时该页面未显式声明 <code>noindex: false</code>。</li>
+</ol>
+
+<div class="note">
+    <strong>统一联动效果：</strong>一旦某页面被判定为 <code>indexable == false</code>，它将自动获得 <code>&lt;meta name="robots" content="noindex, follow"&gt;</code>，并同时从 <code>sitemap.xml</code>、<code>llms.txt</code> 和 <code>llms-full.txt</code> 中被自动排除，彻底杜绝“HTML 标了 noindex 但 Sitemap 仍在提交该 URL”的常见 SEO 冲突。
+</div>
+
+<h3>4.2 多版本文档自动识别与 Canonical 映射算法</h3>
+<p>Halo 主题的 <code>docs</code> 模块支持在根菜单项配置 <code>params.version: true</code>（例如 <code>/docs/version/</code> 与 <code>/docs/tabbing/docs/</code>），其子菜单对应不同版本（如 <code>latest</code>、<code>v1.0.1</code>）。</p>
+<p>在 <code>function/seo/config.html</code> 中，版本识别与 Canonical 映射按如下步骤执行：</p>
+<pre><code>1. 调用 partial "function/docs/versions.html" $page
+   └─ 若当前页未直接挂载在菜单上，向上遍历 $page.Ancestors 查找所属版本菜单上下文
+2. 若 $vInfo.versioned == true 且 $vInfo.items 非空：
+   ├─ 确定最新版本 $latestDocVersion：
+   │    ├─ 优先匹配标识为 "latest" 的版本项
+   │    └─ 若无名为 "latest" 的项，则取菜单权重排序第一（index $vInfo.items 0）的版本
+   └─ 比较当前页版本 $vInfo.current 与 $latestDocVersion：
+        └─ 若不相等（说明是历史归档版本，如 v1.0.1）：
+             ├─ 标记 isOldDocVersion = true, indexable = false
+             └─ 将当前路径中的 "/{currentVersion}/" 替换为 "/{latestVersion}/"
+                  ├─ 通过 .Site.GetPage 检查最新版本的对应同名文档是否存在
+                  ├─ 若存在：Canonical 指向最新版本的对应文档 URL
+                  └─ 若不存在（该文档在最新版已移除）：Canonical 指向最新版本的文档根路径</code></pre>
+
+<p>例如访问旧版文档 <code>/zh/docs/version/v1.0.1/</code> 时，其生成的头部标签为：</p>
+<pre><code>&lt;meta name="robots" content="noindex, follow"&gt;
+&lt;link rel="canonical" href="https://example.org/zh/docs/version/latest/"&gt;</code></pre>
+<p>这样既保留了老用户的正常浏览与站内链接流转（<code>follow</code>），又将搜索权重 100% 集中到 <code>latest</code> 版本，同时防止 AI 搜索引擎将旧版归档内容纳入知识库。</p>
+
+<h2 id="metadata">5. 模块详解二：元数据提取回退链与噪音清洗</h2>
+
+<p>为了保证即使作者不在每篇 Markdown 的 Frontmatter 中手写繁琐的 SEO 字段，每个页面依然拥有高质量的元信息，<code>layouts/_partials/function/seo/metadata.html</code> 实现了多层智能回退链：</p>
+
+<h3>5.1 字段回退优先级表</h3>
+<table>
+    <thead>
+        <tr>
+            <th>元数据字段</th>
+            <th>回退优先级（从左至右依次降级）</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>页面标题 (<code>pageTitle</code>)</strong></td>
+            <td><code>.Title</code> → <code>.LinkTitle</code> → <code>.Params.profile.name</code>（关于页） → <code>.Params.hero.title</code>（项目页） → 文件名 <code>.File.ContentBaseName</code> → <code>site.Title</code></td>
+        </tr>
+        <tr>
+            <td><strong>文档描述 (<code>description</code>)</strong></td>
+            <td><code>.Params.seo.description</code> → <code>.Description</code> → <code>.Params.hero.subtitle</code> → <code>.Params.profile.subtitle</code> → <code>.Summary</code>（自动纯文本化并截取前 160 字） → <code>site.Params.seo.description</code> → <code>site.Params.description</code> → <code>site.Title</code></td>
+        </tr>
+        <tr>
+            <td><strong>关键词 (<code>keywords</code>)</strong></td>
+            <td><code>.Params.seo.keywords</code> → <code>.Params.keywords</code> → <code>.Params.tags</code>（文章标签） → <code>site.Params.seo.keywords</code> → <code>site.Params.keywords</code></td>
+        </tr>
+        <tr>
+            <td><strong>作者 (<code>author</code>)</strong></td>
+            <td><code>.Params.author</code>（支持字符串或 <code>{name: "..."}</code> 字典） → <code>site.Params.seo.author</code> → <code>site.Params.footer.author</code></td>
+        </tr>
+        <tr>
+            <td><strong>社交分享图 (<code>image</code>)</strong></td>
+            <td><code>.Params.seo.image</code> → <code>.Params.image</code> → <code>.Params.cover</code> → <code>.Params.thumbnail</code> → <code>.Params.hero.image</code> → <code>.Params.profile.avatar</code> → 页面 Page Bundle 首张图片资源（<code>.Resources.ByType "image"</code>） → <code>site.Params.seo.image</code> → <code>site.Params.menu.logo</code> → <code>/favicon.svg</code></td>
+        </tr>
+        <tr>
+            <td><strong>OG 类型 (<code>ogType</code>)</strong></td>
+            <td><code>blog</code> / <code>docs</code> / <code>cheatsheet</code> / <code>project</code> 详情页为 <code>article</code>；<code>about</code> / <code>resume</code> 为 <code>profile</code>；其余（首页、列表页）为 <code>website</code></td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>5.2 标题锚点 <code>#</code> 噪音清洗机制</h3>
+<p>在 Halo 的 <code>layouts/_markup/render-heading.html</code> 中，每个标题末尾会渲染一个用于页内定位的锚点链接：</p>
+<pre><code>&lt;h2 id="环境依赖"&gt;环境依赖 &lt;a href="#环境依赖" aria-hidden="true" data-nosnippet&gt;#&lt;/a&gt;&lt;/h2&gt;</code></pre>
+<p>进行了两重防护：</p>
+<ol>
+    <li><strong>面向搜索引擎爬虫</strong>：在 <code>&lt;a&gt;</code> 标签上增加 Google 标准属性 <code>data-nosnippet</code>，指示搜索引擎生成网页摘要（Snippet）时忽略该元素内的 <code>#</code> 字符。</li>
+    <li><strong>面向 Hugo 构建期 <code>.Summary</code> 提取</strong>：由于 Hugo 的 <code>.Summary | plainify</code> 会在构建期直接剥离 HTML 标签并将 <code>#</code> 留在文本中（变成 <code>"环境依赖 # Hugo Extended..."</code>），<code>metadata.html</code> 通过正则管道 <code>replaceRE "\\s+#(\\s+|$)" " "</code> 自动清除摘要中的孤立锚点符号，使 Meta Description 与 <code>llms.txt</code> 中的摘要干净易读。</li>
+</ol>
+
+<h2 id="jsonld">6. 模块详解三：JSON-LD (Schema.org) 结构化数据设计</h2>
+
+<p><code>layouts/_partials/head/schema.html</code> 使用 Hugo 原生字典组装并通过 <code>jsonify</code> 序列化（避免手写 JSON 字符串拼接引发转义错误或换行破坏），采用 <code>@graph</code> 标准图谱结构在单个 <code>&lt;script type="application/ld+json"&gt;</code> 标签内同时声明<strong>页面实体</strong>与<strong>面包屑导航路径</strong>。</p>
+
+<h3>6.1 版块与 Schema.org 实体映射</h3>
+<table>
+    <thead>
+        <tr>
+            <th>页面版块 / 布局</th>
+            <th>主实体 <code>@type</code></th>
+            <th>附加实体</th>
+            <th>关键属性</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>首页 (<code>.IsHome</code>)</td>
+            <td><code>WebSite</code></td>
+            <td><code>Organization</code> (publisher)</td>
+            <td><code>name</code>, <code>url</code>, <code>description</code>, <code>inLanguage</code>, <code>publisher.logo</code></td>
+        </tr>
+        <tr>
+            <td>博客文章 (<code>blog</code> 单页)</td>
+            <td><code>BlogPosting</code></td>
+            <td><code>BreadcrumbList</code></td>
+            <td><code>headline</code>, <code>description</code>, <code>datePublished</code>, <code>dateModified</code>, <code>author</code>, <code>keywords</code>, <code>wordCount</code>, <code>image</code></td>
+        </tr>
+        <tr>
+            <td>文档与速查表 (<code>docs</code> / <code>cheatsheet</code>)</td>
+            <td><code>TechArticle</code></td>
+            <td><code>BreadcrumbList</code></td>
+            <td><code>headline</code>, <code>description</code>, <code>inLanguage</code>, <code>author</code>, <code>publisher</code>, <code>wordCount</code></td>
+        </tr>
+        <tr>
+            <td>项目展示 (<code>project</code>)</td>
+            <td><code>CreativeWork</code></td>
+            <td><code>BreadcrumbList</code></td>
+            <td><code>headline</code>, <code>description</code>, <code>image</code>, <code>url</code></td>
+        </tr>
+        <tr>
+            <td>关于 / 简历 (<code>about</code> / <code>resume</code>)</td>
+            <td><code>ProfilePage</code></td>
+            <td><code>BreadcrumbList</code></td>
+            <td><code>name</code>, <code>description</code>, <code>image</code></td>
+        </tr>
+        <tr>
+            <td>列表页 / 章节聚合页</td>
+            <td><code>CollectionPage</code></td>
+            <td><code>BreadcrumbList</code></td>
+            <td><code>name</code>, <code>description</code>, <code>url</code></td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>6.2 生成的 JSON-LD 实例（以多层级文档页为例）</h3>
+<pre><code>{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@id": "https://example.org/zh/docs/version/latest/start/quick/#webpage",
+      "@type": "TechArticle",
+      "headline": "快速体验",
+      "name": "快速体验",
+      "description": "使用 Docker Compose 一键启动包含元数据服务与计算节点的最新体验集群： docker compose -f docker-compose.latest.yml up -d",
+      "url": "https://example.org/zh/docs/version/latest/start/quick/",
+      "inLanguage": "zh-CN",
+      "wordCount": 10,
+      "author": { "@type": "Person", "name": "GoHalo" },
+      "publisher": {
+        "@type": "Organization",
+        "name": "GoHalo",
+        "url": "https://example.org/zh/",
+        "logo": { "@type": "ImageObject", "url": "https://example.org/images/logo.svg" }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://example.org/zh/docs/version/latest/start/quick/"
+      }
+    },
+    {
+      "@id": "https://example.org/zh/docs/version/latest/start/quick/#breadcrumb",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "GoHalo", "item": "https://example.org/zh/" },
+        { "@type": "ListItem", "position": 2, "name": "文档中心", "item": "https://example.org/zh/docs/" },
+        { "@type": "ListItem", "position": 3, "name": "多版本文档", "item": "https://example.org/zh/docs/version/" },
+        { "@type": "ListItem", "position": 4, "name": "最新版本 (Latest)", "item": "https://example.org/zh/docs/version/latest/" },
+        { "@type": "ListItem", "position": 5, "name": "快速开始", "item": "https://example.org/zh/docs/version/latest/start/" },
+        { "@type": "ListItem", "position": 6, "name": "快速体验", "item": "https://example.org/zh/docs/version/latest/start/quick/" }
+      ]
+    }
+  ]
+}</code></pre>
+
+<h2 id="crawlers">7. 模块详解四：爬虫协议 (<code>robots.txt</code>) 与多语言 Sitemap</h2>
+
+<h3>7.1 主流 AI 爬虫分类与管控策略</h3>
+<p>在 <code>layouts/robots.txt</code> 中，内置了对 12 种主流 AI 爬虫的显式声明支持，理解不同 Bot 的职责有助于制定合理的站点策略：</p>
+<table>
+    <thead>
+        <tr>
+            <th>User-Agent 标识</th>
+            <th>所属方</th>
+            <th>主要用途分类</th>
+            <th>推荐策略</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>OAI-SearchBot</code></td>
+            <td>OpenAI</td>
+            <td><strong>AI 实时搜索与来源引用</strong>（用于在 ChatGPT Search 中展示链接与引用）</td>
+            <td>强烈建议允许</td>
+        </tr>
+        <tr>
+            <td><code>ChatGPT-User</code></td>
+            <td>OpenAI</td>
+            <td><strong>用户主动触发浏览</strong>（用户在 ChatGPT 对话中粘贴 URL 请求读取）</td>
+            <td>强烈建议允许</td>
+        </tr>
+        <tr>
+            <td><code>PerplexityBot</code></td>
+            <td>Perplexity AI</td>
+            <td><strong>AI 实时搜索与问答引用</strong></td>
+            <td>强烈建议允许</td>
+        </tr>
+        <tr>
+            <td><code>Claude-SearchBot</code> / <code>Claude-Web</code></td>
+            <td>Anthropic</td>
+            <td><strong>Claude 联网搜索与网页引用</strong></td>
+            <td>强烈建议允许</td>
+        </tr>
+        <tr>
+            <td><code>GPTBot</code></td>
+            <td>OpenAI</td>
+            <td><strong>基础大模型预训练数据抓取</strong></td>
+            <td>开源文档推荐允许；私有商业内容可按需限制</td>
+        </tr>
+        <tr>
+            <td><code>ClaudeBot</code></td>
+            <td>Anthropic</td>
+            <td><strong>基础大模型预训练数据抓取</strong></td>
+            <td>同上</td>
+        </tr>
+        <tr>
+            <td><code>Google-Extended</code></td>
+            <td>Google</td>
+            <td><strong>Gemini 训练与生成式 AI 增强</strong>（不影响传统 Google Search 收录）</td>
+            <td>同上</td>
+        </tr>
+        <tr>
+            <td><code>Applebot-Extended</code></td>
+            <td>Apple</td>
+            <td><strong>Apple Intelligence 训练控制</strong></td>
+            <td>同上</td>
+        </tr>
+        <tr>
+            <td><code>CCBot</code> / <code>Bytespider</code> / <code>Amazonbot</code></td>
+            <td>Common Crawl / 字节 / Amazon</td>
+            <td><strong>公开语料库与模型训练抓取</strong></td>
+            <td>可按需通过 <code>disallowBots</code> 单独屏蔽</td>
+        </tr>
+    </tbody>
+</table>
+
+<h4>策略配置示例（<code>params.yaml</code>）</h4>
+<p><strong>模式 A：全部允许（默认，最大化 AI 搜索曝光与开源项目影响力）</strong></p>
+<pre><code>seo:
+  aiCrawlers:
+    allow: true</code></pre>
+
+<p><strong>模式 B：仅允许 AI 搜索与引用 Bot，屏蔽纯训练语料抓取 Bot</strong></p>
+<pre><code>seo:
+  aiCrawlers:
+    allow: false
+    bots: []
+    allowBots:
+      - "OAI-SearchBot"
+      - "ChatGPT-User"
+      - "PerplexityBot"
+      - "Claude-SearchBot"
+      - "Claude-Web"
+    disallowBots:
+      - "GPTBot"
+      - "ClaudeBot"
+      - "Google-Extended"
+      - "CCBot"
+      - "Bytespider"</code></pre>
+
+<h3>7.2 多语言 Sitemap (<code>layouts/sitemap.xml</code>)</h3>
+<ul>
+    <li>Hugo 多语言模式下会自动在根目录生成 <code>/sitemap.xml</code>（<code>&lt;sitemapindex&gt;</code>），指向 <code>/zh/sitemap.xml</code> 与 <code>/en/sitemap.xml</code>。</li>
+    <li>每个语言的子 Sitemap 均经过 <code>partial "function/seo/config.html"</code> 过滤：
+        <ul>
+            <li>自动剔除 <code>redirect</code> 跳转页（避免 Google Search Console 报“网页会自动重定向”警告）。</li>
+            <li>自动剔除 <code>noindex: true</code> 页面（避免报“提交的网址含有 noindex 标记”错误）。</li>
+            <li>自动剔除旧版本文档（如 <code>v1.0.1</code>）。</li>
+            <li>输出多语言互链 <code>&lt;xhtml:link rel="alternate" hreflang="..." /&gt;</code> 时，也会校验翻译目标页自身的 <code>indexable</code> 状态。</li>
+        </ul>
+    </li>
+</ul>
+
+<h2 id="llm-outputs">8. 模块详解五：LLM 专属优化：<code>llms.txt</code>、<code>llms-full.txt</code> 与单页 <code>.md</code></h2>
+
+<h3>8.1 什么是 <code>llms.txt</code> 标准？</h3>
+<p><a href="https://llmstxt.org/" target="_blank" rel="noopener">llmstxt.org</a> 是一项面向大模型时代的网站内容发现标准。传统网页包含大量 HTML 标签、Tailwind CSS 类名、导航菜单和脚本，直接抓取 HTML 会消耗大量无意义的上下文窗口（Context Window）。通过提供固定路径的 <code>/llms.txt</code> 与 <code>/llms-full.txt</code>：</p>
+<ul>
+    <li><strong><code>/{lang}/llms.txt</code>（导航索引）</strong>：大模型的“站点地图”。以极简 Markdown 二级标题分组列出全站所有核心文档、博客、速查表与项目的标题、原文链接、<strong>对应的纯净 <code>.md</code> 链接</strong>以及一句话摘要。AI Agent 可先读取此文件（仅几 KB），快速定位需要深入阅读的页面。</li>
+    <li><strong><code>/{lang}/llms-full.txt</code>（全量上下文）</strong>：将全站所有有效内容页的纯净 Markdown 汇总进同一个文本文件中（以 <code>---</code> 分隔）。用户可将该 URL 直接作为知識库投喂给 NotebookLM、Cursor <code>@Docs</code>、Claude Projects 或本地 RAG 向量库，一次请求即可灌入整站知识。</li>
+</ul>
+
+<h3>8.2 单页纯净 Markdown 输出 (<code>.../index.md</code>)</h3>
+<p>对于开启了 <code>markdownOutput</code> 的页面（例如 <code>/zh/docs/version/latest/start/quick/</code>），Hugo 会在同目录下额外生成 <code>/zh/docs/version/latest/start/quick/index.md</code>，并在 HTML <code>&lt;head&gt;</code> 中自动暴露：</p>
+<pre><code>&lt;link rel="alternate" type="text/markdown" href="https://example.org/zh/docs/version/latest/start/quick/index.md" title="快速体验 (Markdown)"&gt;</code></pre>
+<p>生成的 <code>index.md</code> 结构如下：</p>
+<pre><code># 快速体验
+
+&gt; URL: https://example.org/zh/docs/version/latest/start/quick/
+&gt; Description: 使用 Docker Compose 一键启动包含元数据服务与计算节点的最新体验集群： docker compose -f docker-compose.latest.yml up -d
+
+使用 Docker Compose 一键启动包含元数据服务与计算节点的最新体验集群：
+
+```bash
+docker compose -f docker-compose.latest.yml up -d
+```</code></pre>
+
+<h3>8.3 数据驱动型页面的 Markdown 自动展开</h3>
+<p>Halo 主题中有三类特殊页面不完全依赖 <code>.RawContent</code>，<code>layouts/_partials/function/llm/markdown.html</code> 对它们做了专门的结构化展开处理：</p>
+<ol>
+    <li><strong>速查表 (<code>cheatsheet</code>)</strong>：自动读取 <code>site.Data.cheatsheet[page.Params.data_file]</code>，将每个分类（<code>category</code>）输出为 <code>## 分类名</code>，将每条命令（<code>name</code>、<code>description</code>、<code>usage</code>）展开为标准 Markdown 列表与行内代码，使 LLM 能完整检索所有命令用法。</li>
+    <li><strong>项目展示页 (<code>project</code>)</strong>：自动提取 Frontmatter 中的 <code>hero.title</code>、<code>hero.subtitle</code> 以及 <code>features</code> 卡片数组，转换为结构化 Markdown 特性列表。</li>
+    <li><strong>章节目录页 (<code>section</code>)</strong>：若章节包含子页面（<code>.Pages</code>），在末尾自动附上 <code>## 子页面</code> 的链接与摘要索引列表，方便 AI 顺藤摸瓜遍历下级文档。</li>
+</ol>
+
+<h3>8.4 基于 <code>(.Markup "markdown").RenderShortcodes</code> 的中间值渲染与私有注释脱敏</h3>
+<p>Hugo 的内容渲染管线分为三个阶段：<code>.RawContent</code>（未解析的原始文本） → <strong><code>.RenderShortcodes</code>（已展开 Shortcodes 并剥离短代码注释、但仍保留完整 Markdown 语法的中间值）</strong> → <code>.Content</code>（经过 Goldmark 渲染后的最终 HTML）。</p>
+<p>如果直接使用 <code>.RawContent</code>，文中的 <code>{{&lt; param "..." &gt;}}</code>、<code>{{&lt; notice &gt;}}</code>、<code>{{&lt; tabs &gt;}}</code> 等短代码会以未解析的模板标签形式暴露给大模型；而如果使用 <code>.Plain</code>，又会丢失所有代码块、表格和标题层级。因此 Halo 采用 Hugo 官方推荐的命名作用域中间渲染方法：</p>
+<pre><code>{{- $raw := ($page.Markup "markdown").RenderShortcodes | string | replace "\r\n" "\n" | replaceRE "(?s)&lt;!--.*?--&gt;" "" | replaceRE "\\n{3,}" "\n\n" | strings.TrimSpace -}}</code></pre>
+<ol>
+    <li><strong>Shortcode 多态渲染（<code>hugo.Context.MarkupScope == "markdown"</code>）</strong>：
+        <ul>
+            <li>内置短代码（如 <code>{{&lt; param "example" &gt;}}</code>、<code>{{&lt; ref &gt;}}</code>）由 Hugo 自动求值替换为真实内容；</li>
+            <li>Hugo 短代码注释（<code>{{/* ... */}}</code>、<code>{{&lt;/* ... */&gt;}}</code>）由 Hugo 解析器在中间阶段原生剔除；</li>
+            <li>主题内置的 7 个短代码（<code>mermaid</code>、<code>details</code>、<code>notice</code>、<code>tabs</code>/<code>tab</code>、<code>steps</code>/<code>step</code>）检测 <code>eq hugo.Context.MarkupScope "markdown"</code>，在生成 Markdown 时自动输出为标准 Markdown 围栏代码块、引用块（<code>&gt; **[INFO]**</code>）与小标题，而在生成网页时保持原有的交互式 HTML 结构。</li>
+        </ul>
+    </li>
+    <li><strong>Markdown 注释内联剥离</strong>：
+        <ul>
+            <li>在 <code>function/llm/markdown.html</code> 中直接通过管道 <code>replaceRE "(?s)&lt;!--.*?--&gt;" ""</code> 剥离 Markdown 中的 <code>&lt;!-- ... --&gt;</code> 注释（含 <code>&lt;!--more--&gt;</code>），并将连续空行收敛为标准双换行 <code>\n\n</code>。</li>
+        </ul>
+    </li>
+    <li><strong>HTML 产物注释剥离（<code>hugo --minify</code>）</strong>：
+        <p>生产发布时通过 <code>hugo --minify</code> 构建，Hugo 内置的 <code>tdewolff/minify</code> 压缩器会自动移除所有 HTML 产物中的 <code>&lt;!-- ... --&gt;</code> 注释，无需在 HTML 模板层做额外正则替换。</p>
+    </li>
+</ol>
+
+<h2 id="ui-semantic">9. 模块详解六：页面「复制 Markdown」交互与 HTML 语义化改造</h2>
+
+<h3>9.1 标题右侧「复制页面 / Copy page」分段下拉菜单组件 (<code>component/markdown.html</code>)</h3>
+<ul>
+    <li><strong>参考 Tavily / Mintlify 交互形态</strong>：在文章与文档主标题 <code>&lt;h1&gt;</code> 右侧提供分段式组合按钮（Split Button + Popover Menu）：
+        <ul>
+            <li><strong>左侧主按钮（复制页面 / Copy page）</strong>：点击直接复制当前页面的纯净 Markdown 内容到剪贴板，图标由 <code>copy</code> 切换为绿色 <code>check</code>，文案切换为“已复制 / Copied”。</li>
+            <li><strong>右侧下拉触发器（<code>chevron-down</code>）</strong>：点击展开带图标与双行说明的下拉列表：
+                <ol>
+                    <li><strong>复制 Markdown / Copy page</strong>（复制本页为 Markdown 供大模型使用 / Copy page as Markdown for LLMs）</li>
+                    <li><strong>查看 Markdown / View as Markdown</strong>（以纯文本形式查看本页源文件 / View this page as plain text，当 <code>markdownOutput</code> 开启时展示，点击在新标签页打开 <code>index.md</code>）</li>
+                </ol>
+            </li>
+        </ul>
+    </li>
+    <li><strong>零网络请求设计</strong>：构建期直接将当前页面的纯净 Markdown 通过 <code>jsonify</code> 序列化写入 <code>&lt;script type="application/json" id="llm-markdown-source"&gt;</code>，点击时零延迟写入剪贴板。</li>
+    <li><strong>多语言自适应与防摘要污染</strong>：完整支持中英文（<code>i18n/zh.yaml</code> 与 <code>i18n/en.yaml</code>），外层容器带有 <code>data-nosnippet</code> 属性，防止搜索引擎将按钮与菜单文案抓取进网页摘要。</li>
+</ul>
+
+<h3>9.2 全站 HTML 语义化与性能增强</h3>
+<ul>
+    <li><strong>统一唯一 <code>&lt;h1&gt;</code> 标签</strong>：修复了原先 <code>layouts/blog/page.html</code>、<code>layouts/page.html</code> 与 <code>layouts/project/single.html</code> 中使用 <code>&lt;div class="text-4xl font-bold mb-4"&gt;{{ .Title }}&lt;/div&gt;</code> 作为主标题的问题，全站所有内容页均保证有且仅有一个语义化 <code>&lt;h1&gt;</code> 标题。</li>
+    <li><strong>图片懒加载与异步解码</strong>：在 <code>layouts/_markup/render-image.html</code> 中默认注入 <code>loading="lazy" decoding="async"</code>，减少首屏网络争用并优化 Core Web Vitals (LCP)。</li>
+    <li><strong>代码块语义标记</strong>：在 <code>layouts/_markup/render-codeblock.html</code> 的外层容器注入 <code>data-lang="{{ .Type }}"</code>，辅助爬虫与解析器识别代码块语言类型。</li>
+</ul>
+
+<h2 id="config-reference">10. 完整配置参考手册（站点级 vs 页面级）</h2>
+
+<h3>10.1 站点级配置 (<code>config/_default/params.yaml</code>)</h3>
+<pre><code># SEO 与传统搜索引擎优化配置
+seo:
+  enable: true                       # 是否启用全站 SEO Meta 与 JSON-LD 结构化数据（默认 true）
+  description: "站点默认描述..."       # 页面无 description 和 summary 时的兜底描述
+  keywords:                          # 站点默认关键词列表
+    - "Hugo"
+    - "Tailwind CSS"
+    - "Halo"
+  author: "GoHalo"                   # 默认作者名称（不填则回退至 footer.author）
+  image: "/images/logo.svg"          # 默认社交分享预览图（Open Graph / Twitter Card）
+  twitterCard: "summary_large_image" # Twitter 卡片样式：summary_large_image | summary
+  twitterSite: "@gohalo"             # 可选：Twitter 官方账号
+  indexLatestDocsOnly: true          # 多版本文档仅索引最新版本（默认 true）
+  aiCrawlers:
+    allow: true                      # 是否允许 bots 列表中的 AI 爬虫（默认 true）
+    bots:                            # 默认管控的 AI 爬虫列表
+      - "GPTBot"
+      - "OAI-SearchBot"
+      - "ChatGPT-User"
+      - "ClaudeBot"
+      - "Claude-SearchBot"
+      - "Claude-Web"
+      - "PerplexityBot"
+      - "Google-Extended"
+      - "Applebot-Extended"
+      - "Amazonbot"
+      - "CCBot"
+      - "Bytespider"
+    # allowBots: []                  # 可选：无论 allow 为何值，始终单独输出 Allow: / 的爬虫列表
+    # disallowBots: []               # 可选：无论 allow 为何值，始终单独输出 Disallow: / 的爬虫列表
+
+# LLM 与 AI 搜索优化配置（支持站点级与页面 Frontmatter 级覆盖）
+llm:
+  llmsTxt: true                      # 是否生成 /llms.txt 与 /llms-full.txt（默认 true）
+  markdownOutput:
+    enable: true                     # 站点级开关（也可直接简写为 markdownOutput: true 或 false）
+    sections:                        # 默认开启 .md 输出与 alternate 链接的版块（设为空数组 [] 则全站开启）
+      - "docs"
+      - "blog"
+      - "cheatsheet"
+      - "project"
+  copyMarkdown:
+    enable: true                     # 站点级开关（也可直接简写为 copyMarkdown: true 或 false）
+    sections:                        # 默认显示「复制 Markdown」按钮的版块
+      - "docs"
+      - "blog"</code></pre>
+
+<h3>10.2 页面级与目录级 Frontmatter 覆盖配置</h3>
+<p>Halo 支持在任意单页 Markdown 的 Frontmatter 中（或在章节 <code>_index.md</code> 的 <code>cascade</code> 下）覆盖站点默认行为，<strong>优先级顺序为：页面级 Frontmatter &gt; 目录级 Cascade &gt; 站点级 <code>params.yaml</code></strong>。</p>
+
+<h4>写法一：顶层扁平简写（推荐，简洁直观）</h4>
+<pre><code>---
+title: "高阶架构设计指南"
+description: "一句话概括本文核心结论与适用场景（120~160 字符最佳）"
+keywords: ["分布式架构", "存算分离", "Kubernetes"]
+image: "images/arch-cover.png"       # 支持页面同级 Bundle 资源路径或相对 static 路径
+noindex: false                       # 设为 true 可禁止搜索引擎与 llms.txt 索引本页
+canonicalUrl: "https://..."          # 可选：跨站转载或聚合页时指定权威原址
+markdownOutput: true                 # 覆盖站点配置：强制开启（true）或关闭（false）本页 .md 暴露
+copyMarkdown: true                   # 覆盖站点配置：强制显示（true）或隐藏（false）本页「复制 Markdown」按钮
+---</code></pre>
+
+<h4>写法二：命名空间嵌套写法（适合喜欢归类配置的团队）</h4>
+<pre><code>---
+title: "内部草稿或特殊页面"
+seo:
+  description: "专用 SEO 描述"
+  keywords: ["内部文档"]
+  image: "/images/custom-og.png"
+  noindex: true
+  canonicalUrl: "https://example.org/zh/docs/latest/"
+llm:
+  markdownOutput: false
+  copyMarkdown: false
+---</code></pre>
+
+<h4>写法三：在章节 <code>_index.md</code> 中通过 <code>cascade</code> 批量控制整个子目录</h4>
+<pre><code>---
+title: "常用命令速查"
+cascade:
+  copyMarkdown: true                 # 让 cheatsheet 栏目下所有子页面也全部开启「复制 Markdown」按钮
+  markdownOutput: true
+---</code></pre>
+
+<h2 id="best-practices">11. 内容创作与 SEO/GEO 最佳实践指南</h2>
+
+<div class="tip">
+    <strong>核心认知：</strong>技术架构提供了 SEO 与 GEO 的“高速公路”，而真正决定搜索排名与大模型引用率上限的，是 Markdown 文档本身的<strong>信息密度与结构质量</strong>。
+</div>
+
+<h3>11.1 针对传统搜索引擎 (SEO) 的最佳实践</h3>
+<ol>
+    <li><strong>必填 <code>description</code> 字段</strong>：虽然主题会自动截取 <code>.Summary</code> 前 160 字作为兜底，但在 Frontmatter 中手写一段 80~150 字、包含核心技术关键词的 <code>description</code>，能显著提升 Google 搜索结果摘要的相关性与点击率（CTR）。</li>
+    <li><strong>保持标题层级连续（禁止跳级）</strong>：页面标题已由模板渲染为唯一的 <code>&lt;h1&gt;</code>，因此 Markdown 正文应从 <code>## 二级标题</code>（<code>&lt;h2&gt;</code>）开始编写，依次使用 <code>###</code>、<code>####</code>，避免直接在正文中写一级标题 <code>#</code> 或从 <code>##</code> 直接跳到 <code>####</code>。</li>
+    <li><strong>为图片提供准确的 Alt 文本</strong>：编写 Markdown 图片时务必填写描述性文本 <code>![存算分离架构拓扑图](arch.png "架构图标题")</code>，Halo 的 <code>render-image.html</code> 会自动将其转化为 <code>alt</code> 属性与 <code>&lt;figcaption&gt;</code>，有助于 Google 图片搜索收录与无障碍阅读。</li>
+    <li><strong>善用内部链接与锚点</strong>：在相关文档之间建立清晰的交叉引用链接，帮助爬虫发现深层文档并传递 PageRank 权重。</li>
+</ol>
+
+<h3>11.2 针对大模型与生成式搜索 (GEO / LLMO) 的最佳实践</h3>
+<ol>
+    <li><strong>“结论先行”（Answer-First / Inverted Pyramid）</strong>：大模型在进行 RAG 切片检索和生成回答摘要时，极度偏好在每个小节（<code>##</code>）开头的第一句话直接给出明确的定义、结论或命令，然后再展开原理解释。</li>
+    <li><strong>多使用 Markdown 表格与结构化列表</strong>：对比方案差异、配置参数说明、错误码排查时，优先使用标准 Markdown 表格（包含：参数名、类型、默认值、说明）。大模型对表格和键值列表的事实抽取准确率远高于大段散文。</li>
+    <li><strong>FAQ 问答式小标题</strong>：在排障与常见问题章节（如 <code>faq/devops.md</code>），直接以用户的自然语言提问作为二级或三级标题（例如 <code>## 节点无法加入集群怎么办？</code>），紧接着给出分步排查指令。这种结构与用户在 ChatGPT / Perplexity 中的提问高度对齐，最容易被直接命中并引用。</li>
+    <li><strong>代码块必须声明语言标识与上下文</strong>：始终使用带语言标识的围栏代码块（如 <code>```bash</code>、<code>```yaml</code>、<code>```go</code>），必要时使用属性声明文件名（如 <code>```yaml {filename="hugo.yaml"}</code>），帮助 AI 理解代码运行环境。</li>
+    <li><strong>保持版本唯一权威源</strong>：新增文档版本时，确保在菜单配置中将最新版本的 <code>weight</code> 排在最前（或命名为 <code>latest</code>），让 <code>indexLatestDocsOnly</code> 自动屏蔽旧版本，避免大模型混淆不同版本的配置项。</li>
+</ol>
+
+<h2 id="verification">12. 验证、调试与常见问题排查</h2>
+
+<h3>12.1 本地构建与产物检查</h3>
+<p>在 <code>exampleSite</code> 目录下执行构建或启动开发服务器：</p>
+<pre><code># 1. 启动本地预览服务器
+/usr/local/bin/hugo server --themesDir ../.. --port=38786
+
+# 2. 或生成静态产物到 exampleSite/public 目录进行产物检查
+/usr/local/bin/hugo --themesDir ../..</code></pre>
+
+<p>构建完成后，可通过以下 URL 或文件路径逐项核验：</p>
+<table>
+    <thead>
+        <tr>
+            <th>检查项</th>
+            <th>本地预览 URL / 构建产物路径</th>
+            <th>预期结果</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Robots 协议</strong></td>
+            <td><code>http://localhost:38786/robots.txt</code><br><code>public/robots.txt</code></td>
+            <td>包含 <code>GPTBot</code>、<code>OAI-SearchBot</code>、<code>ClaudeBot</code>、<code>PerplexityBot</code> 等规则，底部附带 <code>Sitemap</code> 与各语言 <code>llms.txt</code> 地址。</td>
+        </tr>
+        <tr>
+            <td><strong>Sitemap 索引与过滤</strong></td>
+            <td><code>http://localhost:38786/sitemap.xml</code><br><code>http://localhost:38786/zh/sitemap.xml</code></td>
+            <td>包含所有正常页面及多语言 <code>xhtml:link</code>；<strong>不包含</strong> <code>/docs/version/v1.0.1/</code> 等旧版本页面及 <code>redirect</code> 页面。</td>
+        </tr>
+        <tr>
+            <td><strong>LLMs 导航索引</strong></td>
+            <td><code>http://localhost:38786/zh/llms.txt</code><br><code>http://localhost:38786/en/llms.txt</code></td>
+            <td>按栏目清晰列出页面标题、原文链接、<code>([Markdown](.../index.md))</code> 链接及清洗掉 <code>#</code> 后的干净摘要。</td>
+        </tr>
+        <tr>
+            <td><strong>LLMs 全量知识库</strong></td>
+            <td><code>http://localhost:38786/zh/llms-full.txt</code></td>
+            <td>包含全站所有可索引页面的完整 Markdown 内容，<code>cheatsheet</code> 命令与 <code>project</code> 特性已自动展开。</td>
+        </tr>
+        <tr>
+            <td><strong>单页 Markdown 源文件</strong></td>
+            <td>在任意文档/博客 URL 后加 <code>index.md</code>，如：<br><code>http://localhost:38786/zh/blog/hello-world/index.md</code></td>
+            <td>返回包含标题、URL、Description、日期、标签及正文的纯净 Markdown 文本。</td>
+        </tr>
+        <tr>
+            <td><strong>历史版本文档 Head</strong></td>
+            <td>查看 <code>/zh/docs/version/v1.0.1/</code> 网页源码</td>
+            <td>包含 <code>&lt;meta name="robots" content="noindex, follow"&gt;</code>，且 <code>&lt;link rel="canonical"&gt;</code> 指向 <code>/zh/docs/version/latest/</code>。</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>12.2 常见问题排查 (FAQ)</h3>
+
+<h4>Q1：为什么某个页面没有显示「复制 Markdown」按钮？</h4>
+<ol>
+    <li>检查该页面所属版块是否在 <code>params.yaml</code> 的 <code>llm.copyMarkdown.sections</code> 列表中（默认仅开启 <code>["docs", "blog"]</code>）。</li>
+    <li>若希望在独立页面（如 <code>/about/</code> 或 <code>/help/</code>）或 <code>cheatsheet</code> 页面开启，可在该页 Frontmatter 中添加 <code>copyMarkdown: true</code>，或将栏目名加入 <code>params.yaml</code> 的 <code>llm.copyMarkdown.sections</code>。</li>
+    <li>确认页面未设置 <code>copyMarkdown: false</code>，且页面具有非空正文或结构化数据。</li>
+</ol>
+
+<h4>Q2：为什么访问某页面的 <code>index.md</code> 只显示标题和 URL，没有正文？</h4>
+<p>这是因为该页面（或其所在栏目）的 <code>markdownOutput</code> 处于关闭状态。请检查 <code>params.yaml</code> 中的 <code>llm.markdownOutput</code> 配置，或在该页面 Frontmatter 中设置 <code>markdownOutput: true</code>。</p>
+
+<h4>Q3：为什么社交分享（微信 / Slack / Twitter / 飞书）没有显示预览大图？</h4>
+<ol>
+    <li>确认 <code>hugo.yaml</code> 中的 <code>baseURL</code> 已配置为生产环境的完整 HTTPS 域名（Open Graph 协议要求 <code>og:image</code> 必须是带域名的绝对路径）。</li>
+    <li>检查 <code>params.yaml</code> 中的 <code>seo.image</code> 或页面 Frontmatter 中的 <code>image</code> 是否指向了真实存在的 PNG / JPG / WebP 图片（部分社交平台不支持 SVG 格式作为大图预览，生产环境建议配置一张 <code>1200×630</code> 的 PNG/JPG 作为 <code>seo.image</code>）。</li>
+</ol>
+
+</body>
+</html>

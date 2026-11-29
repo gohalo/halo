@@ -1,0 +1,24 @@
+{{- $llmHomeCfg := partial "function/llm/config.html" . -}}
+{{- if $llmHomeCfg.llmsTxt -}}
+{{- $homeMeta := partial "function/seo/metadata.html" . -}}
+# {{ site.Title }}
+
+> {{ $homeMeta.description }}
+> Language: {{ site.Language.LanguageCode | default site.Language.Lang }}
+> Home URL: {{ .Permalink }}
+{{- with (.Plain | htmlUnescape | strings.TrimSpace) }}
+
+{{ . }}
+{{- end }}
+{{- $pages := where .Site.Pages "Kind" "in" (slice "page" "section") -}}
+{{- range $pages -}}
+    {{- $seoCfg := partial "function/seo/config.html" . -}}
+    {{- $hasBody := or (gt .Len 0) (isset .Params "data_file") (isset .Params "features") (isset .Params "profile") -}}
+    {{- if and $seoCfg.indexable $hasBody (not (in (slice "archives" "tags") .Layout)) }}
+
+---
+
+{{ partial "function/llm/markdown.html" . }}
+    {{- end -}}
+{{- end }}
+{{- end -}}

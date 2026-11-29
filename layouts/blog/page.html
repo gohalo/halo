@@ -3,8 +3,13 @@
     <!-- 主内容区 -->
     <article class="flex-1 min-w-0 py-8">
         <header class="mb-8 text-center">
-            <div class="text-4xl font-bold mb-4">{{ .Title }}</div>
-            <div class="flex items-center justify-center gap-4 text-sm text-muted-foreground">
+            <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-center gap-3 mb-4">
+                <h1 class="text-4xl font-bold text-center text-foreground sm:px-36">{{ .Title }}</h1>
+                <div class="flex justify-center sm:absolute sm:right-0">
+                    {{ partial "component/markdown.html" . }}
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
                 <div class="flex items-center gap-1.5">
                     {{ partial "component/icon.html" (dict "name" "clock" "width" "16") }}
                     <time datetime="{{ .Date | time.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date | time.Format (i18n "date_format") }}</time>

@@ -80,4 +80,50 @@ language:
   detect: true # 首次访问按浏览器语言自动跳转
   remember: true   # 记住用户在语言切换器中的选择
 
+# SEO 与传统搜索引擎优化配置
+seo:
+  enable: true
+  description: "基于 Hugo 与 Tailwind CSS 构建的现代化多语言静态站点主题"
+  keywords:
+    - "Hugo"
+    - "Tailwind CSS"
+    - "Halo"
+    - "Documentation"
+    - "Blog"
+  image: "/images/logo.svg"          # 默认社交分享预览图（Open Graph / Twitter Card）
+  twitterCard: "summary_large_image" # summary | summary_large_image
+  twitterSite: ""                    # 例如 "@gohalo"
+  indexLatestDocsOnly: true          # 多版本文档仅索引最新版本，历史版本自动标记 noindex 并从 Sitemap / LLMs 索引中排除
+  aiCrawlers:
+    allow: true                      # 是否允许主流 AI 爬虫抓取（true: 全部允许, false: 全部禁止）
+    bots:
+      - "GPTBot"
+      - "OAI-SearchBot"
+      - "ChatGPT-User"
+      - "ClaudeBot"
+      - "Claude-SearchBot"
+      - "Claude-Web"
+      - "PerplexityBot"
+      - "Google-Extended"
+      - "Applebot-Extended"
+      - "Amazonbot"
+      - "CCBot"
+      - "Bytespider"
+
+# LLM 与 AI 搜索优化配置（支持站点级与页面 Frontmatter 级覆盖）
+llm:
+  llmsTxt: true                      # 是否生成 /llms.txt 与 /llms-full.txt 标准索引
+  markdownOutput:
+    enable: true                     # 站点级开关（也可直接设为 true/false，或在页面 Frontmatter 设置 markdownOutput: true/false）
+    sections:                        # 默认开启 .md 输出与 alternate 链接的版块（为空则全站普通页面开启）
+      - "docs"
+      - "blog"
+      - "cheatsheet"
+      - "project"
+  copyMarkdown:
+    enable: true                     # 站点级开关（也可直接设为 true/false，或在页面 Frontmatter 设置 copyMarkdown: true/false）
+    sections:                        # 默认显示「复制 Markdown」按钮的版块
+      - "docs"
+      - "blog"
+
 example: http://github.com/example

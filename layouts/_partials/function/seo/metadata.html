@@ -1,0 +1,175 @@
+{{- /*
+  提取页面的标准化 SEO 元数据（标题、描述、关键词、作者、封面图、OG 类型、发布与修改时间）。
+*/ -}}
+{{- $page := . -}}
+{{- $seoParams := site.Params.seo | default dict -}}
+
+{{- /* 1. 标题 */ -}}
+{{- $pageTitle := or $page.Title $page.LinkTitle -}}
+{{- if and (not $pageTitle) (isset $page.Params "profile") (reflect.IsMap $page.Params.profile) -}}
+    {{- $pageTitle = $page.Params.profile.name -}}
+{{- end -}}
+{{- if and (not $pageTitle) (isset $page.Params "hero") (reflect.IsMap $page.Params.hero) -}}
+    {{- with $page.Params.hero.title -}}
+        {{- $pageTitle = replace . "|" " " | plainify | strings.TrimSpace -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $pageTitle -}}
+    {{- with $page.File -}}
+        {{- $pageTitle = .ContentBaseName | humanize -}}
+    {{- end -}}
+{{- end -}}
+{{- $pageTitle = $pageTitle | default site.Title -}}
+
+{{- $title := site.Title -}}
+{{- if not $page.IsHome -}}
+    {{- $title = printf "%s | %s" $pageTitle site.Title -}}
+{{- end -}}
+
+{{- /* 2. 描述回退链 */ -}}
+{{- $description := "" -}}
+{{- if and (isset $page.Params "seo") (reflect.IsMap $page.Params.seo) (isset $page.Params.seo "description") -}}
+    {{- $description = $page.Params.seo.description -}}
+{{- end -}}
+{{- if not $description -}}
+    {{- with $page.Description -}}
+        {{- $description = . -}}
+    {{- end -}}
+{{- end -}}
+{{- if and (not $description) (isset $page.Params "hero") (reflect.IsMap $page.Params.hero) -}}
+    {{- with $page.Params.hero.subtitle -}}
+        {{- $description = . | replaceRE "\\|" " " | plainify | htmlUnescape | strings.TrimSpace -}}
+    {{- end -}}
+{{- end -}}
+{{- if and (not $description) (isset $page.Params "profile") (reflect.IsMap $page.Params.profile) -}}
+    {{- with $page.Params.profile.subtitle -}}
+        {{- $description = . | plainify | htmlUnescape | strings.TrimSpace -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $description -}}
+    {{- with $page.Summary -}}
+        {{- $description = . | plainify | htmlUnescape | replaceRE "\\s+#(\\s+|$)" " " | replaceRE "\\s+" " " | strings.TrimSpace | truncate 160 -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $description -}}
+    {{- $description = or $seoParams.description site.Params.description site.Title -}}
+{{- end -}}
+{{- $description = $description | plainify | htmlUnescape | replaceRE "\\s+#(\\s+|$)" " " | replaceRE "\\s+" " " | strings.TrimSpace -}}
+
+{{- /* 3. 关键词回退链 */ -}}
+{{- $keywords := slice -}}
+{{- if and (isset $page.Params "seo") (reflect.IsMap $page.Params.seo) (isset $page.Params.seo "keywords") -}}
+    {{- $keywords = $page.Params.seo.keywords -}}
+{{- else if $page.Params.keywords -}}
+    {{- $keywords = $page.Params.keywords -}}
+{{- else if $page.Params.tags -}}
+    {{- $keywords = $page.Params.tags -}}
+{{- else if $seoParams.keywords -}}
+    {{- $keywords = $seoParams.keywords -}}
+{{- else if site.Params.keywords -}}
+    {{- $keywords = site.Params.keywords -}}
+{{- end -}}
+
+{{- /* 4. 作者 */ -}}
+{{- $author := "" -}}
+{{- with $page.Params.author -}}
+    {{- if reflect.IsMap . -}}
+        {{- $author = .name | default "" -}}
+    {{- else -}}
+        {{- $author = printf "%v" . -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $author -}}
+    {{- with $seoParams.author -}}
+        {{- $author = . -}}
+    {{- else -}}
+        {{- with site.Params.footer -}}
+            {{- $author = .author | default "" -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 5. 社交分享图片（Open Graph / Twitter Card） */ -}}
+{{- $image := "" -}}
+{{- $imgCandidates := slice -}}
+{{- if and (isset $page.Params "seo") (reflect.IsMap $page.Params.seo) (isset $page.Params.seo "image") -}}
+    {{- $imgCandidates = $imgCandidates | append $page.Params.seo.image -}}
+{{- end -}}
+{{- with $page.Params.image -}}{{- $imgCandidates = $imgCandidates | append . -}}{{- end -}}
+{{- with $page.Params.cover -}}{{- $imgCandidates = $imgCandidates | append . -}}{{- end -}}
+{{- with $page.Params.thumbnail -}}{{- $imgCandidates = $imgCandidates | append . -}}{{- end -}}
+{{- if and (isset $page.Params "hero") (reflect.IsMap $page.Params.hero) (isset $page.Params.hero "image") -}}
+    {{- $imgCandidates = $imgCandidates | append $page.Params.hero.image -}}
+{{- end -}}
+{{- if and (isset $page.Params "profile") (reflect.IsMap $page.Params.profile) (isset $page.Params.profile "avatar") -}}
+    {{- $imgCandidates = $imgCandidates | append $page.Params.profile.avatar -}}
+{{- end -}}
+
+{{- range $imgCandidates -}}
+    {{- if not $image -}}
+        {{- $cand := . -}}
+        {{- if reflect.IsSlice $cand -}}
+            {{- if gt (len $cand) 0 -}}{{- $cand = index $cand 0 -}}{{- else -}}{{- $cand = "" -}}{{- end -}}
+        {{- end -}}
+        {{- if $cand -}}
+            {{- if or (strings.HasPrefix $cand "http://") (strings.HasPrefix $cand "https://") -}}
+                {{- $image = $cand -}}
+            {{- else -}}
+                {{- with $page.Resources.GetMatch $cand -}}
+                    {{- $image = .Permalink -}}
+                {{- else -}}
+                    {{- $image = $cand | absURL -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if not $image -}}
+    {{- with $page.Resources.ByType "image" -}}
+        {{- with index . 0 -}}
+            {{- $image = .Permalink -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if not $image -}}
+    {{- $fallbackImg := or $seoParams.image (and site.Params.menu site.Params.menu.logo) "/favicon.svg" -}}
+    {{- if or (strings.HasPrefix $fallbackImg "http://") (strings.HasPrefix $fallbackImg "https://") -}}
+        {{- $image = $fallbackImg -}}
+    {{- else -}}
+        {{- $image = $fallbackImg | absURL -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 6. Open Graph 类型 */ -}}
+{{- $ogType := "website" -}}
+{{- if and $page.IsPage (in (slice "blog" "docs" "cheatsheet" "project") $page.Section) -}}
+    {{- $ogType = "article" -}}
+{{- else if or (eq $page.Layout "about") (eq $page.Section "resume") -}}
+    {{- $ogType = "profile" -}}
+{{- end -}}
+
+{{- /* 7. 时间信息 */ -}}
+{{- $datePublished := "" -}}
+{{- if not $page.Date.IsZero -}}
+    {{- $datePublished = $page.Date.Format "2006-01-02T15:04:05Z07:00" -}}
+{{- end -}}
+{{- $dateModified := "" -}}
+{{- if not $page.Lastmod.IsZero -}}
+    {{- $dateModified = $page.Lastmod.Format "2006-01-02T15:04:05Z07:00" -}}
+{{- else if $datePublished -}}
+    {{- $dateModified = $datePublished -}}
+{{- end -}}
+
+{{- return (dict
+    "title" $title
+    "pageTitle" $pageTitle
+    "description" $description
+    "keywords" $keywords
+    "author" $author
+    "image" $image
+    "ogType" $ogType
+    "datePublished" $datePublished
+    "dateModified" $dateModified
+) -}}

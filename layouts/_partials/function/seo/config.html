@@ -1,0 +1,120 @@
+{{- /*
+  解析页面的 SEO 索引控制与规范链接（Canonical URL）。
+  支持：
+  1. 页面级 Frontmatter: noindex / seo.noindex / canonicalUrl / seo.canonicalUrl
+  2. redirect 布局与 404 页面自动 noindex
+  3. 多版本文档（docs）：当 site.Params.seo.indexLatestDocsOnly 为 true（默认）时，
+     非最新版本文档自动标记 noindex，并尝试将 canonical 指向最新版本的对应页面。
+*/ -}}
+{{- $page := . -}}
+{{- $seoParams := site.Params.seo | default dict -}}
+{{- $indexLatestDocsOnly := true -}}
+{{- if isset $seoParams "indexlatestdocsonly" -}}
+    {{- $indexLatestDocsOnly = $seoParams.indexlatestdocsonly -}}
+{{- end -}}
+
+{{- $indexable := true -}}
+{{- $isOldDocVersion := false -}}
+{{- $latestDocVersion := "" -}}
+{{- $currentDocVersion := "" -}}
+{{- $canonical := $page.Permalink -}}
+
+{{- /* 1. 基础不可索引页面类型判断 */ -}}
+{{- if or (eq $page.Kind "404") (eq $page.Layout "redirect") ( isset $page.Params "redirect" ) -}}
+    {{- $indexable = false -}}
+{{- end -}}
+
+{{- /* 2. 归档页、标签列表页等无实质独立正文的功能页按需控制，默认保持可索引但检查 searchable */ -}}
+{{- if and (isset $page.Params "noindex") $page.Params.noindex -}}
+    {{- $indexable = false -}}
+{{- else if and (isset $page.Params "seo") (reflect.IsMap $page.Params.seo) (isset $page.Params.seo "noindex") $page.Params.seo.noindex -}}
+    {{- $indexable = false -}}
+{{- end -}}
+
+{{- /* 3. 多版本文档检测（支持页面自身或祖先节点挂载在版本菜单下） */ -}}
+{{- if eq $page.Section "docs" -}}
+    {{- $vInfo := partial "function/docs/versions.html" $page -}}
+    {{- if not $vInfo.versioned -}}
+        {{- range $page.Ancestors -}}
+            {{- if eq .Section "docs" -}}
+                {{- $ancInfo := partial "function/docs/versions.html" . -}}
+                {{- if $ancInfo.versioned -}}
+                    {{- $vInfo = $ancInfo -}}
+                    {{- break -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- if and $vInfo.versioned (gt (len $vInfo.items) 0) -}}
+        {{- /* 确定最新版本：优先匹配名为 latest 的版本，否则取权重排第一的版本 */ -}}
+        {{- $latestItem := index $vInfo.items 0 -}}
+        {{- range $vInfo.items -}}
+            {{- if eq .version "latest" -}}
+                {{- $latestItem = . -}}
+                {{- break -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $latestDocVersion = $latestItem.version -}}
+        {{- $currentDocVersion = $vInfo.current -}}
+
+        {{- if and $currentDocVersion (ne $currentDocVersion $latestDocVersion) -}}
+            {{- $isOldDocVersion = true -}}
+            {{- if $indexLatestDocsOnly -}}
+                {{- /* 除非页面显式声明 noindex: false，否则历史版本默认不索引 */ -}}
+                {{- $explicitIndex := or (and (isset $page.Params "noindex") (eq $page.Params.noindex false)) (and (isset $page.Params "seo") (reflect.IsMap $page.Params.seo) (isset $page.Params.seo "noindex") (eq $page.Params.seo.noindex false)) -}}
+                {{- if not $explicitIndex -}}
+                    {{- $indexable = false -}}
+                {{- end -}}
+
+                {{- /* 尝试查找最新版本中对应的同路径文档作为 Canonical */ -}}
+                {{- $oldSegment := printf "/%s/" $currentDocVersion -}}
+                {{- $newSegment := printf "/%s/" $latestDocVersion -}}
+                {{- if strings.Contains $page.RelPermalink $oldSegment -}}
+                    {{- $candidateRel := replace $page.RelPermalink $oldSegment $newSegment 1 -}}
+                    {{- $langPrefix := printf "/%s" $page.Language.Lang -}}
+                    {{- $lookupPath := strings.TrimPrefix $langPrefix $candidateRel -}}
+                    {{- with $page.Site.GetPage (strings.TrimSuffix "/" $lookupPath) -}}
+                        {{- $canonical = .Permalink -}}
+                    {{- else -}}
+                        {{- $_latestRoot := printf "/docs/%s" $latestItem.url | relLangURL -}}
+                        {{- $canonical = $_latestRoot | absURL -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 4. 页面显式指定的 Canonical URL 优先级最高 */ -}}
+{{- $customCanonical := "" -}}
+{{- with $page.Params.canonicalurl -}}
+    {{- $customCanonical = . -}}
+{{- else -}}
+    {{- if and (isset $page.Params "seo") (reflect.IsMap $page.Params.seo) -}}
+        {{- with $page.Params.seo.canonicalurl -}}
+            {{- $customCanonical = . -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if $customCanonical -}}
+    {{- if or (strings.HasPrefix $customCanonical "http://") (strings.HasPrefix $customCanonical "https://") -}}
+        {{- $canonical = $customCanonical -}}
+    {{- else -}}
+        {{- $canonical = $customCanonical | absURL -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $robots := cond $indexable "index, follow" "noindex, follow" -}}
+{{- with $page.Params.robots -}}
+    {{- $robots = . -}}
+{{- end -}}
+
+{{- return (dict
+    "indexable" $indexable
+    "robots" $robots
+    "canonical" $canonical
+    "isOldDocVersion" $isOldDocVersion
+    "latestDocVersion" $latestDocVersion
+    "currentDocVersion" $currentDocVersion
+) -}}

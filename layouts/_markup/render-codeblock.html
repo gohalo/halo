@@ -1,9 +1,11 @@
 {{- $result := transform.HighlightCodeBlock . -}}
 {{- with .Attributes.filename -}}
-<div class="code-block">
+<div class="code-block"{{ with $.Type }} data-lang="{{ . }}"{{ end }}>
     <div class="code-filename">{{ . }}</div>
     {{ $result.Wrapped }}
 </div>
 {{- else -}}
-{{ $result.Wrapped }}
+<div class="code-block"{{ with .Type }} data-lang="{{ . }}"{{ end }}>
+    {{ $result.Wrapped }}
+</div>
 {{- end -}}

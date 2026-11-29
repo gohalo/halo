@@ -1,0 +1,104 @@
+{{- /*
+  生成面向大模型（LLM / AI Agent）优化的单页纯净 Markdown 文本。
+  自动处理普通 Markdown 正文、Cheatsheet 数据驱动页面、Project 特性卡片页面以及子页面导航。
+*/ -}}
+{{- $page := . -}}
+{{- $meta := partial "function/seo/metadata.html" $page -}}
+{{- $lines := slice -}}
+
+{{- $lines = $lines | append (printf "# %s" $meta.pageTitle) -}}
+{{- $lines = $lines | append "" -}}
+{{- $lines = $lines | append (printf "> URL: %s" $page.Permalink) -}}
+{{- if $meta.description -}}
+    {{- $lines = $lines | append (printf "> Description: %s" $meta.description) -}}
+{{- end -}}
+{{- if $meta.datePublished -}}
+    {{- $lines = $lines | append (printf "> Published: %s" ($page.Date.Format "2006-01-02")) -}}
+{{- end -}}
+{{- with $page.Params.tags -}}
+    {{- $lines = $lines | append (printf "> Tags: %s" (delimit . ", ")) -}}
+{{- end -}}
+{{- $lines = $lines | append "" -}}
+
+{{- /* About 个人主页 Profile 信息 */ -}}
+{{- if and (isset $page.Params "profile") (reflect.IsMap $page.Params.profile) -}}
+    {{- with $page.Params.profile.socials -}}
+        {{- range . -}}
+            {{- if .url -}}
+                {{- $lines = $lines | append (printf "- **%s**: %s" (or .tooltip .title .icon) .url) -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $lines = $lines | append "" -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* Project 布局专属 Hero 与 Features 结构化输出 */ -}}
+{{- if eq $page.Section "project" -}}
+    {{- with $page.Params.hero -}}
+        {{- with .title -}}
+            {{- $lines = $lines | append (printf "## %s" (replace . "|" " ")) -}}
+        {{- end -}}
+        {{- with .subtitle -}}
+            {{- $lines = $lines | append "" -}}
+            {{- $lines = $lines | append (replace . "|" " ") -}}
+        {{- end -}}
+        {{- $lines = $lines | append "" -}}
+    {{- end -}}
+    {{- with $page.Params.features -}}
+        {{- range . -}}
+            {{- if .title -}}
+                {{- $lines = $lines | append (printf "- **%s**: %s" .title (.description | default "")) -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $lines = $lines | append "" -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 使用 Hugo 中间渲染值 (Markup "markdown").RenderShortcodes：展开短代码并保留外层 Markdown 结构，再内联剥离注释 */ -}}
+{{- $raw := ($page.Markup "markdown").RenderShortcodes | string | replace "\r\n" "\n" | replaceRE "(?s)<!--.*?-->" "" | replaceRE "\\n{3,}" "\n\n" | strings.TrimSpace -}}
+{{- if $raw -}}
+    {{- $lines = $lines | append $raw -}}
+    {{- $lines = $lines | append "" -}}
+{{- else -}}
+    {{- $plain := $page.Plain | htmlUnescape | strings.TrimSpace -}}
+    {{- if $plain -}}
+        {{- $lines = $lines | append $plain -}}
+        {{- $lines = $lines | append "" -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* Cheatsheet 数据驱动页面：将命令表展开为结构化 Markdown */ -}}
+{{- if and (eq $page.Section "cheatsheet") $page.Params.data_file -}}
+    {{- $cheatsheetData := index site.Data.cheatsheet $page.Params.data_file -}}
+    {{- range $cheatsheetData -}}
+        {{- $catTitle := .category -}}
+        {{- if .description -}}
+            {{- $catTitle = printf "%s (%s)" .category .description -}}
+        {{- end -}}
+        {{- $lines = $lines | append (printf "## %s" $catTitle) -}}
+        {{- $lines = $lines | append "" -}}
+        {{- range .commands -}}
+            {{- $lines = $lines | append (printf "- **%s**: %s" .name (.description | default "")) -}}
+            {{- if .usage -}}
+                {{- $lines = $lines | append (printf "  `%s`" .usage) -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $lines = $lines | append "" -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 若为章节目录页且包含子页面，附带子页面索引列表 */ -}}
+{{- if and (eq $page.Kind "section") (gt (len $page.Pages) 0) -}}
+    {{- $lines = $lines | append (printf "## %s" (i18n "sub_pages" | default "Sub-Pages")) -}}
+    {{- $lines = $lines | append "" -}}
+    {{- range $page.Pages -}}
+        {{- $subSeo := partial "function/seo/config.html" . -}}
+        {{- if $subSeo.indexable -}}
+            {{- $subMeta := partial "function/seo/metadata.html" . -}}
+            {{- $lines = $lines | append (printf "- [%s](%s): %s" (.Title | default .LinkTitle) .Permalink $subMeta.description) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $lines = $lines | append "" -}}
+{{- end -}}
+
+{{- return (delimit $lines "\n" | strings.TrimSpace) -}}

@@ -1,5 +1,12 @@
+{{- if eq hugo.Context.MarkupScope "markdown" -}}
+{{- $title := .Get 0 | default (.Get "title") | default "Details" -}}
+**{{ $title | safeHTML }}**
+
+{{ strings.TrimSpace .Inner | safeHTML }}
+{{- else -}}
 {{ partial "shortcodes/details.html" (dict
     "inner" .Inner
     "open" (.Get "open")
     "title" (.Get 0 | default (.Get "title"))
 ) }}
+{{- end -}}

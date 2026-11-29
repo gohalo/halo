@@ -38,6 +38,14 @@
   {{- $tabs = $updatedTabs -}}
 {{- end -}}
 
+{{- if eq hugo.Context.MarkupScope "markdown" -}}
+{{- range $tabs }}
+#### {{ .label | safeHTML }}
+
+{{ .raw | safeHTML }}
+
+{{- end -}}
+{{- else -}}
 <div class="tabs-container my-4" data-tabs-id="{{ $id }}">
   <div class="flex border-b border-border overflow-x-auto" role="tablist">
     {{- range $tabs }}
@@ -67,3 +75,4 @@
     {{- end }}
   </div>
 </div>
+{{- end -}}

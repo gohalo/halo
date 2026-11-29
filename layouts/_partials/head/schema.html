@@ -1,0 +1,122 @@
+{{- /*
+  生成 JSON-LD (Schema.org) 结构化数据，包含：
+  - 首页：WebSite
+  - 博客：BlogPosting
+  - 文档 / 速查表：TechArticle
+  - 项目：SoftwareSourceCode / CreativeWork
+  - 关于 / 简历：ProfilePage
+  - 面包屑导航：BreadcrumbList（所有存在层级路径的页面）
+*/ -}}
+{{- $seoParams := site.Params.seo | default dict -}}
+{{- $enabled := true -}}
+{{- if isset $seoParams "enable" -}}
+    {{- $enabled = $seoParams.enable -}}
+{{- end -}}
+
+{{- if and $enabled (ne .Kind "404") (ne .Layout "redirect") -}}
+    {{- $seoConfig := partial "function/seo/config.html" . -}}
+    {{- $meta := partial "function/seo/metadata.html" . -}}
+    {{- $lang := site.Language.LanguageCode | default site.Language.Lang -}}
+    {{- $graph := slice -}}
+
+    {{- $publisher := dict "@type" "Organization" "name" (or $meta.author site.Title) "url" site.Home.Permalink -}}
+    {{- with $meta.image -}}
+        {{- $publisher = merge $publisher (dict "logo" (dict "@type" "ImageObject" "url" .)) -}}
+    {{- end -}}
+
+    {{- if .IsHome -}}
+        {{- $website := dict
+            "@type" "WebSite"
+            "@id" (printf "%s#website" .Permalink)
+            "name" site.Title
+            "url" .Permalink
+            "description" $meta.description
+            "inLanguage" $lang
+            "publisher" $publisher
+        -}}
+        {{- $graph = $graph | append $website -}}
+    {{- else -}}
+        {{- $schemaType := "WebPage" -}}
+        {{- if eq .Section "blog" -}}
+            {{- if .IsPage -}}
+                {{- $schemaType = "BlogPosting" -}}
+            {{- else -}}
+                {{- $schemaType = "CollectionPage" -}}
+            {{- end -}}
+        {{- else if or (eq .Section "docs") (eq .Section "cheatsheet") -}}
+            {{- if or .IsPage (gt (len .Content) 0) -}}
+                {{- $schemaType = "TechArticle" -}}
+            {{- else -}}
+                {{- $schemaType = "CollectionPage" -}}
+            {{- end -}}
+        {{- else if eq .Section "project" -}}
+            {{- $schemaType = "CreativeWork" -}}
+        {{- else if or (eq .Layout "about") (eq .Section "resume") -}}
+            {{- $schemaType = "ProfilePage" -}}
+        {{- end -}}
+
+        {{- $entity := dict
+            "@type" $schemaType
+            "@id" (printf "%s#webpage" .Permalink)
+            "headline" $meta.pageTitle
+            "name" $meta.pageTitle
+            "description" $meta.description
+            "url" .Permalink
+            "inLanguage" $lang
+            "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+            "publisher" $publisher
+        -}}
+
+        {{- with $meta.author -}}
+            {{- $entity = merge $entity (dict "author" (dict "@type" "Person" "name" .)) -}}
+        {{- end -}}
+        {{- with $meta.image -}}
+            {{- $entity = merge $entity (dict "image" .) -}}
+        {{- end -}}
+        {{- with $meta.datePublished -}}
+            {{- $entity = merge $entity (dict "datePublished" .) -}}
+        {{- end -}}
+        {{- with $meta.dateModified -}}
+            {{- $entity = merge $entity (dict "dateModified" .) -}}
+        {{- end -}}
+        {{- with $meta.keywords -}}
+            {{- $entity = merge $entity (dict "keywords" (delimit . ", ")) -}}
+        {{- end -}}
+        {{- if gt .WordCount 0 -}}
+            {{- $entity = merge $entity (dict "wordCount" .WordCount) -}}
+        {{- end -}}
+
+        {{- $graph = $graph | append $entity -}}
+
+        {{- /* 构建 BreadcrumbList 结构化数据 */ -}}
+        {{- $ancestors := .Ancestors.Reverse -}}
+        {{- if gt (len $ancestors) 0 -}}
+            {{- $items := slice -}}
+            {{- $pos := 1 -}}
+            {{- range $ancestors -}}
+                {{- $items = $items | append (dict
+                    "@type" "ListItem"
+                    "position" $pos
+                    "name" (.LinkTitle | default .Title | default site.Title)
+                    "item" .Permalink
+                ) -}}
+                {{- $pos = add $pos 1 -}}
+            {{- end -}}
+            {{- $items = $items | append (dict
+                "@type" "ListItem"
+                "position" $pos
+                "name" ($meta.pageTitle)
+                "item" .Permalink
+            ) -}}
+            {{- $breadcrumb := dict
+                "@type" "BreadcrumbList"
+                "@id" (printf "%s#breadcrumb" .Permalink)
+                "itemListElement" $items
+            -}}
+            {{- $graph = $graph | append $breadcrumb -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- $payload := dict "@context" "https://schema.org" "@graph" $graph -}}
+    <script type="application/ld+json">{{ $payload | jsonify | safeJS }}</script>
+{{- end -}}

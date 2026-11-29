@@ -1,4 +1,8 @@
-{{ if .Page.Params.mermaid -}}
+{{- if eq hugo.Context.MarkupScope "markdown" -}}
+```mermaid
+{{ strings.TrimSpace .Inner | safeHTML }}
+```
+{{- else if .Page.Params.mermaid -}}
 <pre class="flex justify-center my-2 mermaid">
   {{ .Inner }}
 </pre>

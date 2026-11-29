@@ -1,0 +1,86 @@
+{{- $seoParams := site.Params.seo | default dict -}}
+{{- $enabled := true -}}
+{{- if isset $seoParams "enable" -}}
+    {{- $enabled = $seoParams.enable -}}
+{{- end -}}
+
+{{- if $enabled -}}
+    {{- $seoConfig := partial "function/seo/config.html" . -}}
+    {{- $meta := partial "function/seo/metadata.html" . -}}
+    {{- $llmConfig := partial "function/llm/config.html" . -}}
+
+    {{- with $meta.description }}
+    <meta name="description" content="{{ . }}">
+    {{- end }}
+    {{- with $meta.keywords }}
+    <meta name="keywords" content="{{ delimit . ", " }}">
+    {{- end }}
+    {{- with $meta.author }}
+    <meta name="author" content="{{ . }}">
+    {{- end }}
+    <meta name="robots" content="{{ $seoConfig.robots }}">
+    <link rel="canonical" href="{{ $seoConfig.canonical }}">
+
+    {{- /* RSS 订阅发现链接 */ -}}
+    {{- with .OutputFormats.Get "rss" }}
+    <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ site.Title }}">
+    {{- end }}
+
+    {{- /* LLM / 纯净 Markdown 发现链接 */ -}}
+    {{- if and $llmConfig.markdownOutput $llmConfig.markdownPermalink }}
+    <link rel="alternate" type="text/markdown" href="{{ $llmConfig.markdownPermalink }}" title="{{ $meta.pageTitle }} (Markdown)">
+    {{- end }}
+    {{- if and .IsHome $llmConfig.llmsTxt }}
+        {{- with .OutputFormats.Get "llms" }}
+    <link rel="alternate" type="text/plain" href="{{ .Permalink }}" title="LLMs.txt">
+        {{- end }}
+        {{- with .OutputFormats.Get "llmsfull" }}
+    <link rel="alternate" type="text/plain" href="{{ .Permalink }}" title="LLMs-Full.txt">
+        {{- end }}
+    {{- end }}
+
+    {{- /* Open Graph 标签 */ -}}
+    <meta property="og:site_name" content="{{ site.Title }}">
+    <meta property="og:title" content="{{ $meta.pageTitle }}">
+    {{- with $meta.description }}
+    <meta property="og:description" content="{{ . }}">
+    {{- end }}
+    <meta property="og:type" content="{{ $meta.ogType }}">
+    <meta property="og:url" content="{{ $seoConfig.canonical }}">
+    {{- with $meta.image }}
+    <meta property="og:image" content="{{ . }}">
+    {{- end }}
+    {{- $locale := replace (site.Language.LanguageCode | default site.Language.Lang) "-" "_" }}
+    <meta property="og:locale" content="{{ $locale }}">
+    {{- range .Translations }}
+    <meta property="og:locale:alternate" content="{{ replace (.Language.LanguageCode | default .Language.Lang) "-" "_" }}">
+    {{- end }}
+
+    {{- if eq $meta.ogType "article" }}
+        {{- with $meta.datePublished }}
+    <meta property="article:published_time" content="{{ . }}">
+        {{- end }}
+        {{- with $meta.dateModified }}
+    <meta property="article:modified_time" content="{{ . }}">
+        {{- end }}
+        {{- with .Section }}
+    <meta property="article:section" content="{{ . }}">
+        {{- end }}
+        {{- range .Params.tags }}
+    <meta property="article:tag" content="{{ . }}">
+        {{- end }}
+    {{- end }}
+
+    {{- /* Twitter Cards 标签 */ -}}
+    <meta name="twitter:card" content="{{ $seoParams.twittercard | default "summary_large_image" }}">
+    <meta name="twitter:title" content="{{ $meta.pageTitle }}">
+    {{- with $meta.description }}
+    <meta name="twitter:description" content="{{ . }}">
+    {{- end }}
+    {{- with $meta.image }}
+    <meta name="twitter:image" content="{{ . }}">
+    {{- end }}
+    {{- with $seoParams.twittersite }}
+    <meta name="twitter:site" content="{{ . }}">
+    {{- end }}
+{{- end -}}

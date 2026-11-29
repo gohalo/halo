@@ -1,5 +1,11 @@
+{{- if eq hugo.Context.MarkupScope "markdown" -}}
+#### {{ (.Get 0 | default (.Get "title") | default "Step") | safeHTML }}
+
+{{ strings.TrimSpace .Inner | safeHTML }}
+{{- else -}}
 <div class="step">
     <div class="step-number"></div>
     <div class="step-title">{{ .Get 0 | default (.Get "title") | default "Step" }}</div>
     <div>{{ .Inner | markdownify }}</div>
 </div>
+{{- end -}}

@@ -1,3 +1,7 @@
+{{- if eq hugo.Context.MarkupScope "markdown" -}}
+{{ strings.TrimSpace .Inner | safeHTML }}
+{{- else -}}
 <div class="steps ml-6">
     {{ .Inner }}
 </div>
+{{- end -}}

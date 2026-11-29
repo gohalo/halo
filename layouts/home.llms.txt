@@ -1,0 +1,64 @@
+{{- $llmHomeCfg := partial "function/llm/config.html" . -}}
+{{- if $llmHomeCfg.llmsTxt -}}
+{{- $homeMeta := partial "function/seo/metadata.html" . -}}
+# {{ site.Title }}
+
+> {{ $homeMeta.description }}
+{{- with (.Plain | htmlUnescape | strings.TrimSpace) }}
+
+{{ . }}
+{{- end }}
+{{- with .OutputFormats.Get "llmsfull" }}
+
+- Full Context (LLM Knowledge Base): [llms-full.txt]({{ .Permalink }})
+{{- end }}
+{{- range .Site.Sections }}
+{{- $sec := . -}}
+{{- $secPages := where $.Site.Pages "Section" $sec.Section -}}
+{{- $validPages := slice -}}
+{{- range $secPages -}}
+    {{- $seoCfg := partial "function/seo/config.html" . -}}
+    {{- $hasBody := or (gt .Len 0) (isset .Params "data_file") (isset .Params "features") -}}
+    {{- if and $seoCfg.indexable $hasBody (not (in (slice "archives" "tags") .Layout)) -}}
+        {{- $validPages = $validPages | append . -}}
+    {{- end -}}
+{{- end -}}
+{{- if gt (len $validPages) 0 }}
+
+## {{ $sec.Title | default ($sec.Section | humanize) }}
+{{- range $validPages }}
+{{- $pMeta := partial "function/seo/metadata.html" . -}}
+{{- $pLlm := partial "function/llm/config.html" . }}
+- [{{ $pMeta.pageTitle }}]({{ .Permalink }}){{ if and $pLlm.markdownOutput $pLlm.markdownPermalink }} ([Markdown]({{ $pLlm.markdownPermalink }})){{ end }}{{ with $pMeta.description }}: {{ . }}{{ end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- /* 根目录独立页面（如 about, help 等） */ -}}
+{{- $rootPages := where (where .Site.RegularPages "Section" "") "Kind" "page" -}}
+{{- $validRootPages := slice -}}
+{{- range $rootPages -}}
+    {{- $seoCfg := partial "function/seo/config.html" . -}}
+    {{- if $seoCfg.indexable -}}
+        {{- $validRootPages = $validRootPages | append . -}}
+    {{- end -}}
+{{- end -}}
+{{- if gt (len $validRootPages) 0 }}
+
+## Pages
+{{- range $validRootPages }}
+{{- $pMeta := partial "function/seo/metadata.html" . -}}
+{{- $pLlm := partial "function/llm/config.html" . }}
+- [{{ $pMeta.pageTitle }}]({{ .Permalink }}){{ if and $pLlm.markdownOutput $pLlm.markdownPermalink }} ([Markdown]({{ $pLlm.markdownPermalink }})){{ end }}{{ with $pMeta.description }}: {{ . }}{{ end }}
+{{- end }}
+{{- end }}
+{{- if and hugo.IsMultilingual .IsTranslated }}
+
+## Alternate Languages
+{{- range .Translations }}
+{{- $trans := . -}}
+{{- with .OutputFormats.Get "llms" }}
+- [{{ $trans.Language.LanguageName | default $trans.Language.Lang }}]({{ .Permalink }})
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end -}}

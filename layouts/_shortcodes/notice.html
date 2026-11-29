@@ -1,5 +1,14 @@
+{{- if eq hugo.Context.MarkupScope "markdown" -}}
+{{- $type := upper (.Get 0 | default (.Get "type") | default "note") -}}
+{{- $title := .Get 1 | default (.Get "title") | default "" -}}
+> **[{{ $type | safeHTML }}]{{ with $title }} {{ . | safeHTML }}{{ end }}**
+{{- range split (strings.TrimSpace .Inner) "\n" }}
+> {{ . | safeHTML }}
+{{- end }}
+{{- else -}}
 {{- partial "shortcodes/notice.html" (dict
     "type" (.Get 0 | default (.Get "type") | default "note")
     "title" (.Get 1 | default (.Get "title") | default "")
     "content" (.Inner | markdownify)
 ) -}}
+{{- end -}}

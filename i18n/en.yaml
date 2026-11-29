@@ -191,3 +191,23 @@
   translation: "Others"
 - id: present
   translation: "Present"
+
+# LLM / Markdown related
+- id: copy_page
+  translation: "Copy page"
+- id: copy_markdown
+  translation: "Copy page"
+- id: copy_markdown_copied
+  translation: "Copied"
+- id: copy_markdown_tip
+  translation: "Copy page content as Markdown for AI / LLMs"
+- id: copy_markdown_desc
+  translation: "Copy page as Markdown for LLMs"
+- id: view_markdown
+  translation: "View as Markdown"
+- id: view_markdown_tip
+  translation: "View clean Markdown source"
+- id: view_markdown_desc
+  translation: "View this page as plain text"
+- id: more_page_actions
+  translation: "More actions"

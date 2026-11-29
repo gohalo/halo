@@ -190,3 +190,23 @@
   translation: "其它"
 - id: present
   translation: "当前"
+
+# LLM / Markdown 相关
+- id: copy_page
+  translation: "复制页面"
+- id: copy_markdown
+  translation: "复制 Markdown"
+- id: copy_markdown_copied
+  translation: "已复制"
+- id: copy_markdown_tip
+  translation: "复制本页 Markdown 内容（适合粘贴给 AI / LLM）"
+- id: copy_markdown_desc
+  translation: "复制本页为 Markdown 供大模型使用"
+- id: view_markdown
+  translation: "查看 Markdown"
+- id: view_markdown_tip
+  translation: "查看纯净 Markdown 源文件"
+- id: view_markdown_desc
+  translation: "以纯文本形式查看本页源文件"
+- id: more_page_actions
+  translation: "更多页面操作"

@@ -1,0 +1,244 @@
+{{- /*
+  参考 docs.tavily.com (Mintlify) 风格的页面右侧「Copy page」分段下拉菜单组件：
+  - 左侧主按钮：点击一键复制当前页面纯净 Markdown 内容
+  - 右侧下拉触发器：点击展开下拉面板，包含：
+      1. 复制页面 / Copy page（带图标与副标题说明）
+      2. 查看 Markdown / View as Markdown（当 markdownOutput 开启时显示，新标签页打开 .md 源文件）
+  - 支持站点级 params.llm.copyMarkdown 与页面级 Frontmatter copyMarkdown 开关
+*/ -}}
+{{- $page := . -}}
+{{- $llmCfg := partial "function/llm/config.html" $page -}}
+
+{{- if $llmCfg.copyMarkdown -}}
+    {{- $mdContent := partial "function/llm/markdown.html" $page -}}
+    {{- if $mdContent -}}
+<div id="page-context-menu" class="relative inline-flex items-center shrink-0 select-none" data-nosnippet>
+    <script type="application/json" id="llm-markdown-source">{{ $mdContent | jsonify | safeJS }}</script>
+    <div class="inline-flex items-center rounded-md bg-muted/60 dark:bg-muted/40">
+        <!-- 左侧主按钮：直接复制页面 Markdown -->
+        <button
+            type="button"
+            id="page-context-menu-button"
+            title="{{ i18n "copy_markdown_tip" }}"
+            aria-label="{{ i18n "copy_page" }}"
+            class="inline-flex items-center gap-2 h-[34px] px-3 rounded-l-md text-xs font-medium text-foreground/85 hover:text-foreground hover:bg-accent/70 transition-colors cursor-pointer">
+            <span data-copy-icon="copy" class="inline-flex items-center text-muted-foreground">
+                {{ partial "component/icon.html" (dict "name" "copy" "width" "15") }}
+            </span>
+            <span data-copy-icon="check" class="hidden items-center text-emerald-600 dark:text-emerald-400">
+                {{ partial "component/icon.html" (dict "name" "check" "width" "15") }}
+            </span>
+            <span
+                data-copy-label
+                data-label-default="{{ i18n "copy_page" }}"
+                data-label-copied="{{ i18n "copy_markdown_copied" }}">{{ i18n "copy_page" }}</span>
+        </button>
+
+        <!-- 右侧下拉触发按钮 -->
+        <button
+            type="button"
+            id="page-context-menu-trigger"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="{{ i18n "more_page_actions" }}"
+            title="{{ i18n "more_page_actions" }}"
+            class="inline-flex items-center justify-center h-[34px] w-[32px] rounded-r-md border-l border-border/60 text-muted-foreground hover:text-foreground hover:bg-accent/70 transition-colors cursor-pointer">
+            <span data-chevron-icon class="inline-flex items-center transition-transform duration-150">
+                {{ partial "component/icon.html" (dict "name" "chevron-down" "width" "15") }}
+            </span>
+        </button>
+    </div>
+
+    <!-- 下拉列表面板 -->
+    <div
+        id="page-context-dropdown"
+        role="menu"
+        aria-orientation="vertical"
+        class="hidden absolute right-0 top-full mt-1.5 w-64 rounded-md border border-border bg-popover text-popover-foreground p-1.5 shadow-lg z-50 text-left">
+        <!-- 菜单项 1：复制 Markdown -->
+        <button
+            type="button"
+            role="menuitem"
+            id="page-context-item-copy"
+            class="group w-full flex items-center gap-2.5 rounded-lg p-2 text-left hover:bg-accent transition-colors cursor-pointer">
+            <span class="flex h-5 w-5 shrink-0 items-center justify-center text-muted-foreground group-hover:text-foreground transition-colors">
+                <span data-item-icon="copy" class="inline-flex items-center">
+                    {{ partial "component/icon.html" (dict "name" "copy" "width" "15") }}
+                </span>
+                <span data-item-icon="check" class="hidden items-center text-emerald-600 dark:text-emerald-400">
+                    {{ partial "component/icon.html" (dict "name" "check" "width" "15") }}
+                </span>
+            </span>
+            <span class="flex flex-col min-w-0">
+                <span
+                    data-item-label
+                    data-label-default="{{ i18n "copy_markdown" }}"
+                    data-label-copied="{{ i18n "copy_markdown_copied" }}"
+                    class="text-xs font-medium text-foreground leading-snug">{{ i18n "copy_markdown" }}</span>
+                <span class="text-[11px] text-muted-foreground leading-tight mt-0.5">{{ i18n "copy_markdown_desc" }}</span>
+            </span>
+        </button>
+
+        <!-- 菜单项 2：查看 Markdown 源文件（当 markdownOutput 开启时渲染） -->
+        {{- if and $llmCfg.markdownOutput $llmCfg.markdownRelPermalink -}}
+        <a
+            href="{{ $llmCfg.markdownRelPermalink }}"
+            target="_blank"
+            rel="noopener"
+            role="menuitem"
+            id="page-context-item-view"
+            class="group w-full flex items-center gap-2.5 rounded-lg p-2 text-left hover:bg-accent transition-colors no-underline">
+            <span class="flex h-5 w-5 shrink-0 items-center justify-center text-muted-foreground group-hover:text-foreground transition-colors">
+                {{ partial "component/icon.html" (dict "name" "file-text" "width" "15") }}
+            </span>
+            <span class="flex flex-col min-w-0">
+                <span class="inline-flex items-center gap-1 text-xs font-medium text-foreground leading-snug">
+                    <span>{{ i18n "view_markdown" }}</span>
+                    <span class="text-muted-foreground group-hover:text-foreground inline-flex items-center">
+                        {{ partial "component/icon.html" (dict "name" "arrow-up-right" "width" "12") }}
+                    </span>
+                </span>
+                <span class="text-[11px] text-muted-foreground leading-tight mt-0.5">{{ i18n "view_markdown_desc" }}</span>
+            </span>
+        </a>
+        {{- end -}}
+    </div>
+</div>
+<script>
+(function() {
+    var root = document.getElementById('page-context-menu');
+    var mainBtn = document.getElementById('page-context-menu-button');
+    var triggerBtn = document.getElementById('page-context-menu-trigger');
+    var dropdown = document.getElementById('page-context-dropdown');
+    var itemCopy = document.getElementById('page-context-item-copy');
+    var itemView = document.getElementById('page-context-item-view');
+    var src = document.getElementById('llm-markdown-source');
+
+    if (!root || !mainBtn || !triggerBtn || !dropdown || !src || root.dataset.bound) return;
+    root.dataset.bound = 'true';
+
+    var resetTimer = null;
+
+    function closeDropdown() {
+        dropdown.classList.add('hidden');
+        triggerBtn.setAttribute('aria-expanded', 'false');
+        var chevron = triggerBtn.querySelector('[data-chevron-icon]');
+        if (chevron) chevron.classList.remove('rotate-180');
+    }
+
+    function toggleDropdown() {
+        var isHidden = dropdown.classList.contains('hidden');
+        if (isHidden) {
+            dropdown.classList.remove('hidden');
+            triggerBtn.setAttribute('aria-expanded', 'true');
+            var chevron = triggerBtn.querySelector('[data-chevron-icon]');
+            if (chevron) chevron.classList.add('rotate-180');
+        } else {
+            closeDropdown();
+        }
+    }
+
+    function setCopiedState(copied) {
+        var mainCopyIcon = mainBtn.querySelector('[data-copy-icon="copy"]');
+        var mainCheckIcon = mainBtn.querySelector('[data-copy-icon="check"]');
+        var mainLabel = mainBtn.querySelector('[data-copy-label]');
+
+        var itemCopyIcon = itemCopy ? itemCopy.querySelector('[data-item-icon="copy"]') : null;
+        var itemCheckIcon = itemCopy ? itemCopy.querySelector('[data-item-icon="check"]') : null;
+        var itemLabel = itemCopy ? itemCopy.querySelector('[data-item-label]') : null;
+
+        if (copied) {
+            if (mainCopyIcon) mainCopyIcon.classList.add('hidden');
+            if (mainCheckIcon) {
+                mainCheckIcon.classList.remove('hidden');
+                mainCheckIcon.classList.add('inline-flex');
+            }
+            if (mainLabel && mainLabel.dataset.labelCopied) {
+                mainLabel.textContent = mainLabel.dataset.labelCopied;
+            }
+            if (itemCopyIcon) itemCopyIcon.classList.add('hidden');
+            if (itemCheckIcon) {
+                itemCheckIcon.classList.remove('hidden');
+                itemCheckIcon.classList.add('inline-flex');
+            }
+            if (itemLabel && itemLabel.dataset.labelCopied) {
+                itemLabel.textContent = itemLabel.dataset.labelCopied;
+            }
+        } else {
+            if (mainCopyIcon) mainCopyIcon.classList.remove('hidden');
+            if (mainCheckIcon) {
+                mainCheckIcon.classList.add('hidden');
+                mainCheckIcon.classList.remove('inline-flex');
+            }
+            if (mainLabel && mainLabel.dataset.labelDefault) {
+                mainLabel.textContent = mainLabel.dataset.labelDefault;
+            }
+            if (itemCopyIcon) itemCopyIcon.classList.remove('hidden');
+            if (itemCheckIcon) {
+                itemCheckIcon.classList.add('hidden');
+                itemCheckIcon.classList.remove('inline-flex');
+            }
+            if (itemLabel && itemLabel.dataset.labelDefault) {
+                itemLabel.textContent = itemLabel.dataset.labelDefault;
+            }
+        }
+    }
+
+    function copyMarkdown(closeAfter) {
+        var text = '';
+        try {
+            text = JSON.parse(src.textContent);
+        } catch (e) {
+            text = src.textContent || '';
+        }
+        if (!text || !navigator.clipboard || !navigator.clipboard.writeText) return;
+        navigator.clipboard.writeText(text).then(function() {
+            if (resetTimer) clearTimeout(resetTimer);
+            setCopiedState(true);
+            if (closeAfter) {
+                setTimeout(closeDropdown, 250);
+            }
+            resetTimer = setTimeout(function() {
+                setCopiedState(false);
+            }, 1600);
+        }).catch(function() {});
+    }
+
+    mainBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        copyMarkdown(false);
+    });
+
+    triggerBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        toggleDropdown();
+    });
+
+    if (itemCopy) {
+        itemCopy.addEventListener('click', function(e) {
+            e.stopPropagation();
+            copyMarkdown(true);
+        });
+    }
+
+    if (itemView) {
+        itemView.addEventListener('click', function() {
+            closeDropdown();
+        });
+    }
+
+    document.addEventListener('click', function(e) {
+        if (!root.contains(e.target)) {
+            closeDropdown();
+        }
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeDropdown();
+        }
+    });
+})();
+</script>
+    {{- end -}}
+{{- end -}}

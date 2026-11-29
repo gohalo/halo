@@ -1,0 +1,120 @@
+{{- /*
+  解析 LLM 相关配置（支持站点级 params.llm 与页面级 Frontmatter 覆盖）。
+  配置优先级：
+    页面 Frontmatter (markdownOutput / copyMarkdown 或 llm.markdownOutput / llm.copyMarkdown)
+    > 站点配置 (site.Params.llm.markdownOutput / site.Params.llm.copyMarkdown)
+*/ -}}
+{{- $page := . -}}
+{{- $llmParams := site.Params.llm | default dict -}}
+
+{{- /* 1. 站点级 llms.txt 开关 */ -}}
+{{- $llmsTxt := true -}}
+{{- if isset $llmParams "llmstxt" -}}
+    {{- $llmsTxt = $llmParams.llmstxt -}}
+{{- end -}}
+
+{{- /* 2. 解析站点级 markdownOutput 默认值 */ -}}
+{{- $mdEnable := true -}}
+{{- $mdSections := slice "docs" "blog" "cheatsheet" "project" -}}
+{{- if isset $llmParams "markdownoutput" -}}
+    {{- $rawMd := $llmParams.markdownoutput -}}
+    {{- if reflect.IsMap $rawMd -}}
+        {{- if isset $rawMd "enable" -}}
+            {{- $mdEnable = $rawMd.enable -}}
+        {{- end -}}
+        {{- if isset $rawMd "sections" -}}
+            {{- $mdSections = $rawMd.sections -}}
+        {{- end -}}
+    {{- else -}}
+        {{- $mdEnable = and $rawMd true -}}
+        {{- $mdSections = slice -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $pageMdEnabled := false -}}
+{{- if $mdEnable -}}
+    {{- if or (eq $page.Kind "page") (eq $page.Kind "section") -}}
+        {{- if gt (len $mdSections) 0 -}}
+            {{- if in $mdSections $page.Section -}}
+                {{- $pageMdEnabled = true -}}
+            {{- else if and (eq $page.Kind "page") (eq $page.Section "") -}}
+                {{- /* 根目录独立页面（如 about.md, help.md） */ -}}
+                {{- $pageMdEnabled = true -}}
+            {{- end -}}
+        {{- else -}}
+            {{- $pageMdEnabled = true -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 排除 404、redirect、归档/标签聚合壳页面 */ -}}
+{{- if or (eq $page.Kind "404") (eq $page.Layout "redirect") (isset $page.Params "redirect") (in (slice "archives" "tags") $page.Layout) -}}
+    {{- $pageMdEnabled = false -}}
+{{- end -}}
+
+{{- /* 页面级 Frontmatter 覆盖 markdownOutput */ -}}
+{{- if isset $page.Params "markdownoutput" -}}
+    {{- $pageMdEnabled = $page.Params.markdownoutput -}}
+{{- else if and (isset $page.Params "llm") (reflect.IsMap $page.Params.llm) (isset $page.Params.llm "markdownoutput") -}}
+    {{- $pageMdEnabled = $page.Params.llm.markdownoutput -}}
+{{- end -}}
+
+{{- /* 获取当前页面的 Markdown OutputFormat 链接 */ -}}
+{{- $mdRelPermalink := "" -}}
+{{- $mdPermalink := "" -}}
+{{- if $pageMdEnabled -}}
+    {{- with $page.OutputFormats.Get "markdown" -}}
+        {{- $mdRelPermalink = .RelPermalink -}}
+        {{- $mdPermalink = .Permalink -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 3. 解析站点级 copyMarkdown 按钮默认值 */ -}}
+{{- $copyEnable := true -}}
+{{- $copySections := slice "docs" "blog" -}}
+{{- if isset $llmParams "copymarkdown" -}}
+    {{- $rawCopy := $llmParams.copymarkdown -}}
+    {{- if reflect.IsMap $rawCopy -}}
+        {{- if isset $rawCopy "enable" -}}
+            {{- $copyEnable = $rawCopy.enable -}}
+        {{- end -}}
+        {{- if isset $rawCopy "sections" -}}
+            {{- $copySections = $rawCopy.sections -}}
+        {{- end -}}
+    {{- else -}}
+        {{- $copyEnable = and $rawCopy true -}}
+        {{- $copySections = slice -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $pageCopyEnabled := false -}}
+{{- if $copyEnable -}}
+    {{- if or (eq $page.Kind "page") (eq $page.Kind "section") -}}
+        {{- if gt (len $copySections) 0 -}}
+            {{- if in $copySections $page.Section -}}
+                {{- $pageCopyEnabled = true -}}
+            {{- end -}}
+        {{- else -}}
+            {{- $pageCopyEnabled = true -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if or (eq $page.Kind "404") (eq $page.Layout "redirect") (isset $page.Params "redirect") (in (slice "archives" "tags") $page.Layout) -}}
+    {{- $pageCopyEnabled = false -}}
+{{- end -}}
+
+{{- /* 页面级 Frontmatter 覆盖 copyMarkdown */ -}}
+{{- if isset $page.Params "copymarkdown" -}}
+    {{- $pageCopyEnabled = $page.Params.copymarkdown -}}
+{{- else if and (isset $page.Params "llm") (reflect.IsMap $page.Params.llm) (isset $page.Params.llm "copymarkdown") -}}
+    {{- $pageCopyEnabled = $page.Params.llm.copymarkdown -}}
+{{- end -}}
+
+{{- return (dict
+    "llmsTxt" $llmsTxt
+    "markdownOutput" $pageMdEnabled
+    "markdownRelPermalink" $mdRelPermalink
+    "markdownPermalink" $mdPermalink
+    "copyMarkdown" $pageCopyEnabled
+) -}}

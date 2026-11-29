@@ -2,5 +2,5 @@
 {{- $selected := cond .IsNamedParams (.Get "selected") (.Get 1) -}}
 {{- $selected = or (eq $selected "true") (eq $selected "selected") -}}
 {{- $id := printf "tab-%s-%02v" .Parent.Params.id .Ordinal -}}
-{{- $tab := dict "label" $label "selected" $selected "ordinal" .Ordinal "content" (.Inner | markdownify) -}}
+{{- $tab := dict "label" $label "selected" $selected "ordinal" .Ordinal "content" (.Inner | markdownify) "raw" (strings.TrimSpace .Inner) -}}
 {{- .Parent.Scratch.SetInMap "tabs" $id $tab -}}

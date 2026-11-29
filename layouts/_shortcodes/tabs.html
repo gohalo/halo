@@ -46,11 +46,11 @@
 
 {{- end -}}
 {{- else -}}
-<div class="tabs-container my-4" data-tabs-id="{{ $id }}">
-  <div class="flex border-b border-border overflow-x-auto" role="tablist">
+<div class="tabs-container my-2 overflow-hidden rounded-md border border-border bg-card" data-tabs-id="{{ $id }}">
+  <div class="flex gap-4 overflow-x-auto overflow-y-hidden border-b border-border bg-muted px-4" role="tablist">
     {{- range $tabs }}
     <button
-      class="tab-button px-4 py-2 font-medium text-sm whitespace-nowrap transition-colors border-b-2 border-transparent text-muted-foreground hover:bg-accent hover:text-accent-foreground{{ if .selected }} tab-active{{ end }}"
+      class="tab-button inline-flex items-center gap-2 whitespace-nowrap border-b-2 border-transparent py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-accent-foreground{{ if .selected }} tab-active{{ end }}"
       id="{{ .id }}-tab"
       data-tab-target="{{ .id }}"
       type="button"
@@ -66,7 +66,7 @@
   <div class="tab-content-container relative">
     {{- range $tabs }}
     <div
-      class="tab-pane absolute inset-x-0 top-0 {{ if not .selected }} invisible{{ end }}"
+      class="tab-pane absolute inset-x-0 top-0 p-2 {{ if not .selected }}invisible{{ end }}"
       id="{{ .id }}"
       role="tabpanel"
       aria-labelledby="{{ .id }}-tab">

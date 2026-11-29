@@ -193,24 +193,18 @@ window.initTabsHeight = function(containerId) {
 
     // 临时显示所有 tab 来测量高度
     panes.forEach(pane => {
+        const wasHidden = pane.classList.contains('invisible');
         pane.classList.remove('invisible');
         pane.style.position = 'relative';
         const height = pane.offsetHeight;
         if (height > maxHeight) maxHeight = height;
         pane.style.position = '';
+        // 恢复原本的隐藏状态
+        if (wasHidden) pane.classList.add('invisible');
     });
 
     // 设置容器高度
     container.style.height = maxHeight + 'px';
-
-    // 恢复隐藏状态 - 只显示激活的
-    panes.forEach(pane => {
-        if (!pane.classList.contains('invisible')) {
-            // 保持当前激活的可见
-        } else {
-            pane.classList.add('invisible');
-        }
-    });
 };
 
 // 初始化页面上所有 tabs 的高度

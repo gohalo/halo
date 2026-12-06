@@ -9,7 +9,7 @@
                 {{ end }}
                 <li>
                     <span class="inline-block min-w-24">{{ .Date.Format "2006-01-02" }}</span>
-                    <a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ if .Draft }} Draft{{ end }}
+                    <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ if .Draft }} Draft{{ end }}
                 </li>
             {{ end }}
         </ul>

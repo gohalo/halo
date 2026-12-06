@@ -1,1 +1,2 @@
-<h{{ .Level }} id="{{.Anchor | safeURL}}">{{ .Text | safeHTML }} <a href="#{{ .Anchor | safeURL }}" aria-hidden="true" data-nosnippet>#</a></h{{ .Level }}>
+{{- $level := math.Min (add .Level 1) 6 -}}
+<h{{ $level }} id="{{ .Anchor | safeURL }}">{{ .Text | safeHTML }} <a href="#{{ .Anchor | safeURL }}" aria-hidden="true" data-nosnippet>#</a></h{{ $level }}>

@@ -1,15 +1,21 @@
 .content {
     @apply leading-relaxed;
-    h1, h2, h3 {
+    h1, h2, h3, h4, h5 {
         @apply text-foreground my-4 scroll-mt-18 clear-both font-semibold;
     }
     h1 {
-        @apply text-3xl;
+        @apply text-6xl;
     }
     h2 {
-        @apply text-xl;
+        @apply text-3xl;
     }
     h3 {
+        @apply text-2xl;
+    }
+    h4 {
+        @apply text-xl;
+    }
+    h5 {
         @apply text-lg;
     }
 

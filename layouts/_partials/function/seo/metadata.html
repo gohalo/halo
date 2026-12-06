@@ -2,7 +2,7 @@
   提取页面的标准化 SEO 元数据（标题、描述、关键词、作者、封面图、OG 类型、发布与修改时间）。
 */ -}}
 {{- $page := . -}}
-{{- $seoParams := site.Params.seo | default dict -}}
+{{- $params := site.Params.seo | default dict -}}
 
 {{- /* 1. 标题 */ -}}
 {{- $pageTitle := or $page.Title $page.LinkTitle -}}
@@ -36,14 +36,14 @@
         {{- $description = . -}}
     {{- end -}}
 {{- end -}}
-{{- if and (not $description) (isset $page.Params "hero") (reflect.IsMap $page.Params.hero) -}}
-    {{- with $page.Params.hero.subtitle -}}
-        {{- $description = . | replaceRE "\\|" " " | plainify | htmlUnescape | strings.TrimSpace -}}
-    {{- end -}}
-{{- end -}}
 {{- if and (not $description) (isset $page.Params "profile") (reflect.IsMap $page.Params.profile) -}}
     {{- with $page.Params.profile.subtitle -}}
         {{- $description = . | plainify | htmlUnescape | strings.TrimSpace -}}
+    {{- end -}}
+{{- end -}}
+{{- if and (not $description) (isset $page.Params "hero") (reflect.IsMap $page.Params.hero) -}}
+    {{- with $page.Params.hero.subtitle -}}
+        {{- $description = . | replaceRE "\\|" " " | plainify | htmlUnescape | strings.TrimSpace -}}
     {{- end -}}
 {{- end -}}
 {{- if not $description -}}
@@ -52,7 +52,7 @@
     {{- end -}}
 {{- end -}}
 {{- if not $description -}}
-    {{- $description = or $seoParams.description site.Params.description site.Title -}}
+    {{- $description = or $params.description site.Params.description site.Title -}}
 {{- end -}}
 {{- $description = $description | plainify | htmlUnescape | replaceRE "\\s+#(\\s+|$)" " " | replaceRE "\\s+" " " | strings.TrimSpace -}}
 
@@ -64,8 +64,8 @@
     {{- $keywords = $page.Params.keywords -}}
 {{- else if $page.Params.tags -}}
     {{- $keywords = $page.Params.tags -}}
-{{- else if $seoParams.keywords -}}
-    {{- $keywords = $seoParams.keywords -}}
+{{- else if $params.keywords -}}
+    {{- $keywords = $params.keywords -}}
 {{- else if site.Params.keywords -}}
     {{- $keywords = site.Params.keywords -}}
 {{- end -}}
@@ -80,7 +80,7 @@
     {{- end -}}
 {{- end -}}
 {{- if not $author -}}
-    {{- with $seoParams.author -}}
+    {{- with $params.author -}}
         {{- $author = . -}}
     {{- else -}}
         {{- with site.Params.footer -}}
@@ -98,11 +98,11 @@
 {{- with $page.Params.image -}}{{- $imgCandidates = $imgCandidates | append . -}}{{- end -}}
 {{- with $page.Params.cover -}}{{- $imgCandidates = $imgCandidates | append . -}}{{- end -}}
 {{- with $page.Params.thumbnail -}}{{- $imgCandidates = $imgCandidates | append . -}}{{- end -}}
-{{- if and (isset $page.Params "hero") (reflect.IsMap $page.Params.hero) (isset $page.Params.hero "image") -}}
-    {{- $imgCandidates = $imgCandidates | append $page.Params.hero.image -}}
-{{- end -}}
 {{- if and (isset $page.Params "profile") (reflect.IsMap $page.Params.profile) (isset $page.Params.profile "avatar") -}}
     {{- $imgCandidates = $imgCandidates | append $page.Params.profile.avatar -}}
+{{- end -}}
+{{- if and (isset $page.Params "hero") (reflect.IsMap $page.Params.hero) (isset $page.Params.hero "image") -}}
+    {{- $imgCandidates = $imgCandidates | append $page.Params.hero.image -}}
 {{- end -}}
 
 {{- range $imgCandidates -}}
@@ -134,7 +134,7 @@
 {{- end -}}
 
 {{- if not $image -}}
-    {{- $fallbackImg := or $seoParams.image (and site.Params.menu site.Params.menu.logo) "/favicon.svg" -}}
+    {{- $fallbackImg := or $params.image (and site.Params.menu site.Params.menu.logo) "/favicon.svg" -}}
     {{- if or (strings.HasPrefix $fallbackImg "http://") (strings.HasPrefix $fallbackImg "https://") -}}
         {{- $image = $fallbackImg -}}
     {{- else -}}

@@ -1,7 +1,7 @@
 {{- /*
   解析页面的 SEO 索引控制与规范链接（Canonical URL）。
   支持：
-  1. 页面级 Frontmatter: noindex / seo.noindex / canonicalUrl / seo.canonicalUrl
+  1. 页面级 Frontmatter: noindex / seo.noindex / canonical / seo.canonical
   2. redirect 布局与 404 页面自动 noindex
   3. 多版本文档（docs）：当 site.Params.seo.indexLatestDocsOnly 为 true（默认）时，
      非最新版本文档自动标记 noindex，并尝试将 canonical 指向最新版本的对应页面。
@@ -88,11 +88,11 @@
 
 {{- /* 4. 页面显式指定的 Canonical URL 优先级最高 */ -}}
 {{- $customCanonical := "" -}}
-{{- with $page.Params.canonicalurl -}}
+{{- with $page.Params.canonical -}}
     {{- $customCanonical = . -}}
 {{- else -}}
     {{- if and (isset $page.Params "seo") (reflect.IsMap $page.Params.seo) -}}
-        {{- with $page.Params.seo.canonicalurl -}}
+        {{- with $page.Params.seo.canonical -}}
             {{- $customCanonical = . -}}
         {{- end -}}
     {{- end -}}

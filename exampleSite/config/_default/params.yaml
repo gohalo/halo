@@ -94,7 +94,7 @@ seo:
   twitterCard: "summary_large_image" # summary | summary_large_image
   twitterSite: ""                    # 例如 "@gohalo"
   indexLatestDocsOnly: true          # 多版本文档仅索引最新版本，历史版本自动标记 noindex 并从 Sitemap / LLMs 索引中排除
-  aiCrawlers:
+  crawlers:
     allow: true                      # 是否允许主流 AI 爬虫抓取（true: 全部允许, false: 全部禁止）
     bots:
       - "GPTBot"

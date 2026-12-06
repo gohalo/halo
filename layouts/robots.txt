@@ -1,10 +1,10 @@
 User-agent: *
 Allow: /
-{{- $seoParams := site.Params.seo | default dict -}}
-{{- $aiCrawlers := $seoParams.aicrawlers | default dict -}}
-{{- $allowAI := true -}}
-{{- if isset $aiCrawlers "allow" -}}
-    {{- $allowAI = $aiCrawlers.allow -}}
+{{- $params := site.Params.seo | default dict -}}
+{{- $crawlers := $params.crawlers | default dict -}}
+{{- $allow := true -}}
+{{- if isset $crawlers "allow" -}}
+    {{- $allow = $crawlers.allow -}}
 {{- end -}}
 {{- $defaultBots := slice
     "GPTBot"
@@ -20,24 +20,24 @@ Allow: /
     "CCBot"
     "Bytespider"
 -}}
-{{- $bots := $aiCrawlers.bots | default $defaultBots -}}
+{{- $bots := $crawlers.bots | default $defaultBots -}}
 {{- range $bots }}
 
 User-agent: {{ . }}
-{{- if $allowAI }}
+{{- if $allow }}
 Allow: /
 {{- else }}
 Disallow: /
 {{- end }}
 {{- end }}
-{{- with $aiCrawlers.allowbots }}
+{{- with $crawlers.allowbots }}
 {{- range . }}
 
 User-agent: {{ . }}
 Allow: /
 {{- end }}
 {{- end }}
-{{- with $aiCrawlers.disallowbots }}
+{{- with $crawlers.disallowbots }}
 {{- range . }}
 
 User-agent: {{ . }}
@@ -47,8 +47,8 @@ Disallow: /
 
 Sitemap: {{ "sitemap.xml" | absURL }}
 {{- range site.Sites }}
-{{- $llmConfig := partial "function/llm/config.html" .Home }}
-{{- if $llmConfig.llmsTxt }}
+{{- $llmcfg := partial "function/llm/config.html" .Home }}
+{{- if $llmcfg.llmsTxt }}
 {{- with .Home.OutputFormats.Get "llms" }}
 # LLMs.txt ({{ .MediaType.Type }}): {{ .Permalink }}
 {{- end }}

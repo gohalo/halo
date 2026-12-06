@@ -21,7 +21,7 @@
             id="page-context-menu-button"
             title="{{ i18n "copy_markdown_tip" }}"
             aria-label="{{ i18n "copy_page" }}"
-            class="inline-flex items-center gap-2 h-[34px] px-3 rounded-l-md text-xs font-medium text-foreground/85 hover:text-foreground hover:bg-accent/70 transition-colors cursor-pointer">
+            class="inline-flex items-center gap-2 h-8 px-3 rounded-l-md text-xs font-medium text-foreground/85 hover:text-foreground hover:bg-accent/70 transition-colors cursor-pointer">
             <span data-copy-icon="copy" class="inline-flex items-center text-muted-foreground">
                 {{ partial "component/icon.html" (dict "name" "copy" "width" "15") }}
             </span>
@@ -42,7 +42,7 @@
             aria-expanded="false"
             aria-label="{{ i18n "more_page_actions" }}"
             title="{{ i18n "more_page_actions" }}"
-            class="inline-flex items-center justify-center h-[34px] w-[32px] rounded-r-md border-l border-border/60 text-muted-foreground hover:text-foreground hover:bg-accent/70 transition-colors cursor-pointer">
+            class="inline-flex items-center justify-center h-8 w-8 rounded-r-md border-l border-border/60 text-muted-foreground hover:text-foreground hover:bg-accent/70 transition-colors cursor-pointer">
             <span data-chevron-icon class="inline-flex items-center transition-transform duration-150">
                 {{ partial "component/icon.html" (dict "name" "chevron-down" "width" "15") }}
             </span>
